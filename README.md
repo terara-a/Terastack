@@ -154,6 +154,10 @@ Pagesでは認可要求・コード発行・verifierによる交換・リソー�
 
 認可コード + PKCE、署名付きID TokenとUserInfoの検証を含むブラウザ内モデルです。public/pairwise/ephemeral、固定email・Cookieによる照合、架空の属性による年齢ゲートを比較できます。実際のログインや年齢確認は提供しません。
 
+### 記事をもとにしたEphemeralの業務デモ
+
+[1日バイトとゲストアクセス](https://terara-a.github.io/Terastack/samples/ephemeral-workplace/)では、勤務・招待を使う作業再開、自己検品の拒否、出荷承認、招待期限をブラウザ内で試せます。[サンプルコード](https://terara-a.github.io/Terastack/samples/ephemeral-workplace/code.html)は別ページです。[操作手順・設計と動作範囲](docs/ephemeral-workplace.md)を参照してください。
+
 ## 設定不要になった項目
 
 有料モデル API 分類は廃止し、CPU 候補抽出だけを使用します。`CLASSIFIER_*` の Variables／Secrets と `CLASSIFICATION_ENGINE` は削除できます。GHA の `models` モード・`max_usd` 引数は廃止しました。実行時は `mode` と `limit` だけ指定してください。

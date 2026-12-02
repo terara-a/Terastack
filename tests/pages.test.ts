@@ -36,6 +36,10 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     assert.ok(!first.includes('NEVER-PUBLISH'));
     assert.ok((await readFile(`${root}/dist/samples/pkce/index.html`,'utf8')).includes('認可コード'));
     assert.deepEqual((await readdir(`${root}/dist/samples/pkce`)).sort(),['client.js','code.html','code.js','index.html','protocol.js','sample.css']);
+    for(const file of ['index.html','code.html','client.js','code.js','model.js','sample.css']) {
+      assert.equal(await readFile(`${root}/dist/samples/ephemeral-workplace/${file}`,'utf8'), await readFile(`site/samples/ephemeral-workplace/${file}`,'utf8'));
+    }
+    assert.ok((await readFile(`${root}/dist/samples/index.html`,'utf8')).includes('./ephemeral-workplace/'));
     const html=await readFile(`${root}/dist/index.html`,'utf8'); assert.ok(html.includes('href="./style.css"')); assert.ok(html.includes('src="./app.js"'));
   } finally { await rm(root,{recursive:true}); }
 });
