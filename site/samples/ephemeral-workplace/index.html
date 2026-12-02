@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'">
+<title>1日バイトとゲストアクセス | Terastack</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon.png"><link rel="icon" type="image/svg+xml" sizes="any" href="../../favicon.svg">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../pkce/sample.css"><link rel="stylesheet" href="./sample.css">
+<script type="module" src="./client.js"></script>
+</head>
+<body>
+<a class="skip" href="#demo">デモへ移動</a>
+<header class="wrap"><a class="brand" href="../../">T<span>Terastack</span></a><nav><a href="../">サンプル一覧</a><a href="./code.html">サンプルコード</a></nav></header>
+<main class="wrap">
+<section class="hero"><p class="eyebrow">EPHEMERAL SUBJECT / WORKPLACE &amp; GUEST ACCESS</p>
+<h1>subが変わっても、<br>仕事の続きに戻る。</h1>
+<p class="intro">午前に12台、午後は残り8台。覚えておくのは誰の恒久アカウントかではなく、今回の勤務や招待です。</p>
+<p><a href="https://a-terarara.hatenablog.com/entry/ephemeral-subject-identifier_usecase">ブログ「OpenID Connect Ephemeral Subject Identifier で考える1日バイトとゲストアクセス」</a>をもとにした、架空の現場のデモです。</p>
+<p class="simulation">すべてブラウザ内のシミュレーションです。実際の認証・雇用手続き・外部API通信は行いません。操作する役を自由に切り替えられる学習用モデルです。</p>
+</section>
+<section class="actors" aria-label="情報を持つ場所">
+<article><p class="eyebrow">OP</p><h2>認証する</h2><p>仲介・社内・検品会社の3つのOP。認証要求ごとに新しいsubと、その回の勤務・招待を示す参照番号を返します。</p></article>
+<article><p class="eyebrow">WORKPLACE RP</p><h2>仕事を続ける</h2><p>ID Tokenを検証し、就業先の権限管理に照会。現場APIにはOPのトークンではなく、就業先が発行する短命トークンを使います。</p></article>
+<article><p class="eyebrow">EMPLOYER</p><h2>権限と本人を管理する</h2><p>勤務割当と本人の対応を保持。自己検品の照合結果を返し、監査・労務の権限で必要な本人との対応を確認します。</p></article>
+</section>
+<section id="demo"><div class="section-title"><div><p class="eyebrow">PLAYGROUND</p><h2>役を選んで、現場を進める</h2></div><button id="reset" class="secondary" disabled>最初から</button></div>
+<p>初期状態は12月2日の正午、作業指示WO-42は20台のうち12台完了です。時間は操作でのみ進みます。</p>
+<p class="clock">デモ内の時刻：<strong id="clock">準備中</strong></p>
+<div id="status" role="status" aria-live="polite">3つのOPの署名鍵を準備しています…</div>
+<div class="session-strip" aria-live="polite"><div><span>現在の割当 / 対象</span><strong id="current-assignment">未認証</strong></div><div><span>認証要求ごとのsub（省略表示）</span><code id="current-sub">—</code><small id="current-comparison">作業者で2回認証すると比較できます。</small></div><div><span>対象作業の保存済み進捗</span><strong id="current-progress">—</strong></div></div>
+<div class="journey">
+<article class="step"><p class="eyebrow">01 / SHIFT</p><h3>別の端末で、同じ勤務へ戻る</h3><p>「作業者で再認証」を2回押すと、subが変わっても同じ割当・進捗へ戻ります。</p><div class="steps"><button data-login="worker" disabled>作業者で再認証</button><button data-action="read" class="secondary" disabled>進捗を取得</button><button data-action="assemble" class="secondary" disabled>残りを組み立てる</button><button data-action="clock-out" class="secondary" disabled>終業を打刻</button></div></article>
+<article class="step"><p class="eyebrow">02 / QUALITY</p><h3>認証と検品の許可を分ける</h3><p>組み立て完了後、作業者本人が社内OPで入り直しても自己検品は拒否されます。別の担当者で検品し、出荷責任者で承認します。</p><div class="steps"><button data-login="self" disabled>同じ本人・社内OPで認証</button><button data-login="inspector" disabled>別の検品担当者で認証</button><button data-action="inspect" class="secondary" disabled>検品合格を登録</button><button data-login="approver" disabled>出荷責任者で認証</button><button data-action="approve" class="secondary" disabled>出荷を承認</button></div></article>
+<article class="step"><p class="eyebrow">03 / GUEST</p><h3>招待の範囲で、所見を残す</h3><p>外部担当者の権限はWO-42の閲覧と所見の登録だけです。翌日に再認証しても、同じ招待の下書きを再開できます。「別の招待の担当者」にはその下書きは見えません。</p><div class="steps"><button data-login="guest" disabled>外部担当者で認証</button><button data-action="next-day" class="secondary" disabled>翌日へ進む</button><button data-login="guest-other" class="secondary" disabled>別の招待の担当者で認証</button></div>
+<label for="opinion">所見の下書き（架空の内容・1000文字まで）</label><textarea id="opinion" rows="3" maxlength="1000" placeholder="例：製品42の外観を追加確認しました。"></textarea><div class="steps"><button data-action="save-draft" disabled>下書きを保存</button><button data-action="read-draft" class="secondary" disabled>下書きを取得</button><button data-action="submit" class="secondary" disabled>所見を提出</button></div>
+<details><summary>既存セッションも招待期限で止まるか試す</summary><ol><li>「期限1分前へ」を押します。</li><li>「外部担当者で認証」を押し、新しい5分間の現場API用トークンを取得します。</li><li>「招待期限へ」を押し、「進捗を取得」を試します。トークンが有効期間内でも招待が無効なので拒否されます。</li></ol><div class="steps"><button data-action="near-expiry" class="secondary" disabled>期限1分前へ</button><button data-action="expire" class="secondary" disabled>招待期限へ</button></div></details>
+</article>
+<article class="step"><p class="eyebrow">04 / NEXT VISIT</p><h3>翌週は、新しい勤務・招待</h3><p>同じ架空の本人でも、翌週は別の参照番号・割当とWO-84を使います。前回の招待の下書きは引き継ぎません。現場アプリに本人の固定IDは渡しません。</p><div class="steps"><button data-action="next-week" class="secondary" disabled>翌週へ進む</button><button data-login="worker-next" disabled>翌週の勤務で認証</button><button data-login="guest-next" disabled>次の招待で認証</button><button data-action="read-old" class="secondary" disabled>前回のWO-42を取得</button></div></article>
+</div>
+</section>
+<section><p class="eyebrow">RP SESSION</p><h2>現場アプリが受け取る情報</h2><p>参照番号・割当IDは同じ勤務・招待の中では照合できる値です。ephemeralだけで完全な匿名性や非追跡性を保証するものではありません。固定email・本人IDは渡していません。</p><pre id="session">未認証</pre><details><summary>直近の認証要求・検証済みID Token・OP設定</summary><pre id="authentication">まだ認証していません。</pre></details><h3>現場APIの応答</h3><pre id="response">操作すると結果を表示します。</pre></section>
+<section><p class="eyebrow">OBSERVER / STORED RECORDS</p><h2>どこに何が残るか</h2><p>以下は教材の観察表示です。ログイン中の役の権限とは別に、現場アプリに残る製品記録・提出済み所見・労務への打刻を表示します。保護された読み書きは上の操作で試してください。</p><div class="records"><article><h3>製品と承認の記録</h3><pre id="products"></pre></article><article><h3>提出済み所見</h3><pre id="opinions"></pre><h3>労務へ返す打刻</h3><pre id="attendance"></pre></article></div></section>
+<section><p class="eyebrow">RESTRICTED BACK OFFICE</p><h2>必要な役だけが、本人との対応を確認する</h2><p>監査・労務担当者で認証したときだけ、承認者参照や打刻の割当IDを本人へ引き当てます。通常の現場API応答にはこの対応表は入りません。</p><div class="steps"><button data-login="auditor" disabled>監査・労務担当者で認証</button><button data-action="backoffice" class="secondary" disabled>監査・労務で対応を確認</button></div><pre id="backoffice">管理側の確認結果はここにだけ表示します。</pre></section>
+<section><h2>操作の記録</h2><ol id="events" class="trace"></ol></section>
+<section><h2>仕様と、この例で決めたこと</h2><p>Discoveryの<code>subject_types_supported</code>とRP登録の<code>subject_type=ephemeral</code>、認証要求ごとの新しいsubはEphemeral Subject Identifierの仕様に対応します。勤務・招待の参照クレーム、権限照会、現場API用トークン、自己検品の禁止は、このデモ独自の業務設計です。</p><p>同じ勤務・招待の参照番号を返す設計では、その範囲の来訪は照合できます。固定属性・Cookie・アクセス記録などがあれば、別の勤務をまたぐ照合も起こり得ます。法律上の契約形態や本人確認の適法性を判定するデモではありません。</p><p>記事のバックエンド間通信をブラウザ内の関数呼び出しで表現しています。実際のクライアント認証・ネットワーク上の信頼境界・永続化はありません。<a href="./code.html">実行コードと動作範囲</a> / <a href="../ephemeral-subject/">識別子の種類を比較するデモ</a> / <a href="https://openid.net/specs/openid-connect-ephemeral-subject-identifier-1_0-final.html">仕様原文</a></p></section>
+</main><footer class="wrap"><a href="../../">仕様カタログ</a><a href="../">サンプル一覧</a></footer>
+</body></html>
