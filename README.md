@@ -111,6 +111,7 @@ npm test
 npm run test:pkce
 npm run test:ephemeral
 npm run test:openid
+npm run test:mdoc-lab
 npm run test:pages
 npm run test:merge-catalog
 python3 -m unittest discover -s semantic -p 'test_*.py'
@@ -175,3 +176,7 @@ Web NFCとは取得対象・許可・証明書検証の意味が異なるため�
 ## 未実装の範囲
 
 仕様本文の版別保存・節単位の差分、RFC の更新／廃止関係や正誤表の自動照合、確認結果からの自動学習、JWT/DPoP 等の専用サンプル、日次のサンプルコード生成は未実装です。現状は仕様の発見・候補抽出・閲覧と、デモ主体による認可コード + PKCE とEphemeral Subject Identifierのサンプルまでを提供します。
+
+### テスト用mDLの復号と署名検証
+
+[テスト用mDLの検証ページ](https://terara-a.github.io/Terastack/samples/mdoc-lab/)では架空のmDLを生成し、JWEの復号、属性のハッシュ照合、発行者署名と端末署名の検証をブラウザ内で試せます。対応ウォレットからテスト用mDLの提示も要求できます。[実機の条件と検証範囲](docs/mdoc-lab.md)を確認してください。

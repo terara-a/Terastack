@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<link rel="icon" href="../../favicon.svg"><title>mDLの復号と署名検証 | Terastack</title>
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../pkce/sample.css">
+<link rel="stylesheet" href="./lab.css"><script type="module" src="./lab.js"></script>
+</head><body>
+<header class="wrap"><a class="brand" href="../../">T<span>Terastack</span></a><nav><a href="../digital-credentials/">DC API</a><a href="../">サンプル一覧</a></nav></header>
+<main class="wrap">
+<section class="hero">
+<p class="eyebrow">DIGITAL CREDENTIALS API / MDOC</p>
+<h1>テスト用mDLを復号し、<br>署名を確かめる。</h1>
+<p class="intro">モバイル運転免許証（mDL）の提示をブラウザ内で検証します。まずは「架空のmDLで試す」で、ウォレットを使わずに全工程を体験できます。</p>
+<p class="simulation">テスト証明書専用です。実際の免許証やマイナンバーカードは使用しないでください。本人確認や年齢判定には使えません。</p>
+</section>
+<div class="lab">
+<section>
+<p class="eyebrow">01 / REQUEST</p>
+<h2>要求する属性</h2>
+<fieldset><legend>1つ以上選択してください</legend>
+<label><input type="checkbox" value="age_over_18" checked>18歳以上 <code>age_over_18</code></label>
+<label><input type="checkbox" value="issuing_country">発行国 <code>issuing_country</code></label>
+<label><input type="checkbox" value="family_name">姓 <code>family_name</code></label>
+</fieldset>
+<div class="steps"><button id="demo" disabled>架空のmDLで試す</button></div>
+<hr>
+<h3>テストウォレットを使う場合</h3>
+<p id="support">対応状況を確認中…</p>
+<div class="steps"><button id="prepare" class="secondary" disabled>要求を準備</button><button id="present" disabled>提示を求める</button></div>
+<details><summary>公開鍵と要求内容を見る</summary><pre id="request">未作成</pre></details>
+</section>
+<section>
+<p class="eyebrow">02 / RESPONSE</p>
+<h2>検証結果</h2>
+<p id="status" role="status">読み込み中…</p>
+<div id="result" hidden>
+<dl id="attributes"></dl>
+<ul>
+<li>JWE 復号と認証タグの確認</li>
+<li>発行者署名と属性のハッシュの照合</li>
+<li>端末署名と Origin・nonce・公開鍵の照合</li>
+</ul>
+<details><summary>属性と証明書の指紋を見る</summary><pre id="json"></pre></details>
+</div>
+<p class="muted">発行者の公開鍵は応答に含まれる証明書から取得します。信頼できる発行者かどうか、証明書・mDLの有効期間や失効状態は確認しません。</p>
+<button id="clear" class="secondary">中止してデータを消す</button>
+</section>
+</div>
+<section>
+<h2>実機で試す前に</h2>
+<p>Android の Chrome でこのページを直接開き、テスト用mDLを登録したウォレットを使用してください。OpenID4VP 1.0 の署名なし要求と暗号化応答に対応している必要があります。要求を準備したら、内容を確認し「提示を求める」を押します。</p>
+<p>ページは応答を送信・永続保存しません。再試行時に鍵とnonceを作り直します。ブラウザやウォレット自体は通信する場合があります。</p>
+<details><summary>対応する形式</summary>
+<p><code>openid4vp-v1-unsigned</code> / <code>dc_api.jwt</code> / ECDH-ES + A128GCM / mso_mdoc / ES256 / SHA-256。要求した属性だけを含む1件のmDLを扱います。Google Walletのテスト用ID passは形式が異なります。</p>
+<a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#appendix-B.2.6.2">OpenID4VP 1.0 の端末署名仕様</a></details>
+</section></main></body></html>
