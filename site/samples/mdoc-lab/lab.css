@@ -16,3 +16,16 @@ ul{padding-left:20px;font-size:14px}
 li::marker{color:var(--accent)}
 nav{gap:14px;flex-wrap:wrap}
 @media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.lab section{margin-bottom:12px}.steps button{margin-top:0}}
+.compare{font-size:14px;margin-top:12px}
+#anchor{font:inherit;font-size:14px;max-width:100%}
+.reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:16px}
+.reports article{background:white;padding:20px;border-radius:12px;border:1px solid var(--border);min-width:0}
+.reports h3{margin-top:0}
+.reports dl,#summary{display:block}
+.reports dt,#summary dt{font-size:13px;color:#52645c}
+.reports dd,#summary dd{text-align:left;margin:0 0 10px;unicode-bidi:plaintext}
+.reports dd{font:14px/1.6 ui-monospace,monospace}
+#summary{padding:16px;border:1px solid var(--border);border-radius:10px}
+dd[data-state="ok"]{color:#126144}
+dd[data-state="warn"]{color:#9a421d}
+#comparison:not(:empty){border-left:3px solid var(--accent);padding-left:12px}

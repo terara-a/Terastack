@@ -48,6 +48,7 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
       assert.equal(await readFile(`${root}/dist/samples/digital-credentials/${file}`,'utf8'),await readFile(`site/samples/digital-credentials/${file}`,'utf8'));
     }
     const lab=await readFile(`${root}/dist/samples/mdoc-lab/index.html`,'utf8');
+    for (const id of ['anchor','compare','revocation','binding','dates','checks']) assert.ok(lab.includes(`id="${id}"`));
     assert.match(lab,/connect-src 'none'/);
     assert.match(lab,/src="\.\/lab.js"/);
     assert.match(await readFile(`${root}/dist/samples/mdoc-lab/lab.js`,'utf8'),/OpenID4VPDCAPIHandover/);

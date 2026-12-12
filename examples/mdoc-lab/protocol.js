@@ -3,6 +3,7 @@ import {X509Certificate} from '@peculiar/x509';
 import {encode, decode, Tagged} from 'cborg';
 import {base64url, calculateJwkThumbprint} from 'jose';
 import {responseKeys, decryptResponse} from '../dc-encryption.js';
+import {reportTrust} from './trust.js';
 import {PROTOCOL} from '../../site/samples/digital-credentials/presentation.js';
 
 export const namespace = 'org.iso.18013.5.1';
@@ -91,7 +92,7 @@ async function verifyAttributes(issuer, mso, names) {
   return Object.fromEntries(values);
 }
 
-export async function inspect(session, credential) {
+export async function inspect(session, credential, anchor) {
   check(credential?.type === 'digital' && credential.protocol === PROTOCOL, 'protocol');
   const data = credential.data;
   check(data && typeof data === 'object' && !('error' in data), 'wallet');
@@ -116,16 +117,18 @@ export async function inspect(session, credential) {
 
   const coseKey = mso.get('deviceKeyInfo').get('deviceKey');
   check(coseKey.get(1) === 2 && coseKey.get(-1) === 1);
-  const deviceKey = await crypto.subtle.importKey('jwk', {
+  const jwk = {
     kty:'EC', crv:'P-256', x:base64url.encode(coseKey.get(-2)), y:base64url.encode(coseKey.get(-3))
-  }, algorithm, false, ['verify']);
+  };
+  const deviceKey = await crypto.subtle.importKey('jwk', jwk, algorithm, false, ['verify']);
   const device = doc.get('deviceSigned');
   const spaces = device.get('nameSpaces');
   check(embedded(spaces) instanceof Map);
   const signature = sign1(device.get('deviceAuth').get('deviceSignature'));
   check(signature.payload === null);
   await verify(deviceKey, signature, await devicePayload(session.origin, session.request, spaces), 'device');
-  return {attributes, fingerprint:base64url.encode(await sha256(leaf)), header:{
+  const trust = await reportTrust({cert, anchor, mso, payload:auth.payload, jwk});
+  return {attributes, trust, fingerprint:trust.signer.fingerprint, header:{
     alg:protectedHeader.alg, enc:protectedHeader.enc, kid:protectedHeader.kid
   }};
 }

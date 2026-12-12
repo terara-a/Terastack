@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import {X509CertificateGenerator} from '@peculiar/x509';
+import {X509CertificateGenerator, BasicConstraintsExtension, KeyUsagesExtension, KeyUsageFlags, ExtendedKeyUsageExtension} from '@peculiar/x509';
 import {CompactEncrypt, base64url, importJWK} from 'jose';
 import {encode, Tagged} from 'cborg';
 import {algorithm, devicePayload, docType, namespace, sha256} from './protocol.js';
@@ -14,12 +14,26 @@ async function sign(key, extra, payload, detached = false) {
   return [header, extra, detached ? null : payload, new Uint8Array(signature)];
 }
 
-// In-memory educational fixture. Only the public request and origin enter the wallet.
-export async function demoDocument(request, origin) {
+// The demo generates an independent, temporary CA. Its public certificate is passed
+// to the verifier separately from the response and is never used for external presentations.
+export async function demoAuthority() {
+  const keys = await signKey();
+  const cert = await X509CertificateGenerator.createSelfSigned({
+    name:'CN=Terastack Demo IACA', keys, signingAlgorithm:algorithm,
+    extensions:[new BasicConstraintsExtension(true,0,true), new KeyUsagesExtension(KeyUsageFlags.keyCertSign,true)]
+  });
+  return {cert, privateKey:keys.privateKey};
+}
+
+export async function demoDocument(request, origin, authority) {
+  authority ??= await demoAuthority();
   const issuer = await signKey();
   const device = await signKey();
-  const cert = await X509CertificateGenerator.createSelfSigned({
-    name:'CN=Terastack Demo Only', keys:issuer, signingAlgorithm:algorithm
+  const cert = await X509CertificateGenerator.create({
+    subject:'CN=Terastack Demo Signer', issuer:authority.cert.subject,
+    publicKey:issuer.publicKey, signingKey:authority.privateKey, signingAlgorithm:algorithm,
+    extensions:[new KeyUsagesExtension(KeyUsageFlags.digitalSignature,true),
+      new ExtendedKeyUsageExtension(['1.0.18013.5.1.2'],true)]
   });
   const {x,y} = await crypto.subtle.exportKey('jwk', device.publicKey);
   const deviceKey = new Map([[1,2],[-1,1],[-2,base64url.decode(x)],[-3,base64url.decode(y)]]);
@@ -36,7 +50,7 @@ export async function demoDocument(request, origin) {
   const date = offset => new Tagged(0,new Date(Date.now()+offset).toISOString());
   const mso = embedded({
     version:'1.0', digestAlgorithm:'SHA-256', docType, valueDigests:{[namespace]:digests},
-    deviceKeyInfo:{deviceKey}, validityInfo:{signed:date(0),validFrom:date(0),validUntil:date(3600000)}
+    deviceKeyInfo:{deviceKey}, validityInfo:{signed:date(0),validFrom:date(0),validUntil:date(3600000),expectedUpdate:date(1800000)}
   });
   const issuerAuth = await sign(issuer.privateKey, new Map([[33,new Uint8Array(cert.rawData)]]), encode(mso));
   const nameSpaces = embedded({});
