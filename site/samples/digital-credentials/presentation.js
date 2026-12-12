@@ -3,7 +3,20 @@ export const PROTOCOL='openid4vp-v1-unsigned';
 export const DEFAULT_QUERY={credentials:[{id:'age',format:'mso_mdoc',meta:{doctype_value:'org.iso.18013.5.1.mDL'},claims:[{path:['org.iso.18013.5.1','age_over_18']}]}]};
 const object=value=>value!==null && typeof value==='object' && !Array.isArray(value);
 const fail=code=>{throw new Error(code);};
-export function buildRequest(queryText) {
+const formats = new Map([
+  ['photo',['org.iso.23220.photoid.1','org.iso.23220.1']],
+  ['google',['com.google.wallet.idcard.1','org.iso.18013.5.1']]
+]);
+export function presetQuery(preset, custom = {}) {
+  if(preset==='mdl') return structuredClone(DEFAULT_QUERY);
+  const [doctype,namespace] = preset==='custom' ? [custom.doctype,custom.namespace] : formats.get(preset) ?? [];
+  const claim = preset==='custom' ? custom.claim : 'age_over_18';
+  if(![doctype,namespace,claim].every(s=>typeof s==='string' && s.trim() && s.length<=256)) fail('invalid_custom');
+  return {credentials:[{id:preset==='custom'?'custom':'age',format:'mso_mdoc',meta:{doctype_value:doctype.trim()},
+    claims:[{path:[namespace.trim(),claim.trim()],intent_to_retain:false}]}]};
+}
+
+export function buildRequest(queryText,jwk) {
   if(typeof queryText!=='string' || queryText.length>32768) fail('query_too_large');
   let query;try {query=JSON.parse(queryText);}catch {fail('invalid_query_json');}
   if(!object(query) || !Array.isArray(query.credentials) || query.credentials.length<1 || query.credentials.length>8) fail('invalid_dcql_query');
@@ -14,7 +27,16 @@ export function buildRequest(queryText) {
   }
   // Fresh for every API invocation, including retries. Never reuse a preview's nonce.
   const nonce=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  return {protocol:PROTOCOL,data:{response_type:'vp_token',response_mode:'dc_api',nonce,dcql_query:query}};
+  const data={response_type:'vp_token',response_mode:'dc_api',nonce,dcql_query:query};
+  if(jwk) {
+    if(jwk.d || jwk.kty!=='EC' || jwk.crv!=='P-256' || !jwk.x || !jwk.y) fail('encrypted');
+    data.response_mode='dc_api.jwt';
+    data.client_metadata={jwks:{keys:[jwk]}};
+    if(query.credentials.every(c=>c.format==='mso_mdoc')) {
+      data.client_metadata.vp_formats_supported={mso_mdoc:{issuerauth_alg_values:[-7],deviceauth_alg_values:[-7]}};
+    }
+  }
+  return {protocol:PROTOCOL,data};
 }
 export function supportStatus({DigitalCredential,credentials,secure,topLevel},protocol=PROTOCOL) {
   if(!secure) return {available:false,reason:'https_required'};
@@ -38,14 +60,24 @@ export function inspectResponse(credential,requestedProtocol=PROTOCOL) {
 export function createPresentationClient({credentials,onState=()=>{},onResult=()=>{},onError=()=>{}}) {
   let current=null;
   return {
-    async request(request,origin) {
+    async request(request,origin,decrypt) {
       if(current) return false;
       const session={controller:new AbortController(),request:structuredClone(request),origin};
       current=session;onState('requesting');
       try {
         // No await before get(): preserve the button's transient user activation.
-        const credential=await credentials.get({digital:{requests:[session.request]},mediation:'required',signal:session.controller.signal});
+        let credential=await credentials.get({digital:{requests:[session.request]},mediation:'required',signal:session.controller.signal});
         if(current!==session) return false;
+        if(session.request.data.response_mode==='dc_api.jwt') {
+          if(!credential) fail('no_credential');
+          if(credential.type!=='digital' || credential.protocol!==session.request.protocol || !object(credential.data)) fail('unexpected_credential');
+          if(typeof credential.data.error!=='string') {
+            if(typeof decrypt!=='function' || typeof credential.data.response!=='string') fail('encrypted');
+            const {data}=await decrypt(credential.data.response);
+            if(current!==session) return false;
+            credential={type:credential.type,protocol:credential.protocol,data};
+          }
+        }
         const result=inspectResponse(credential,session.request.protocol);
         current=null;onState('idle');
         onResult({result,request:session.request,origin:session.origin});return true;

@@ -189,3 +189,64 @@ test('configured page prepares separately, submits only ciphertext and suppresse
   assert.deepEqual(calls.slice(1),[{action:'prepare'},{action:'submit',id,response:credential.data.response}]);
   assert.equal(buttons['#mynumber-present'].disabled,true);
 });
+
+import {presetQuery} from '../site/samples/digital-credentials/presentation.js';
+import {responseKeys,decryptResponse} from '../examples/dc-encryption.js';
+import {CompactEncrypt,importJWK} from 'jose';
+
+test('presets bind the age attribute to the correct document and namespace',()=>{
+  for(const [name,doctype,ns] of [
+    ['mdl','org.iso.18013.5.1.mDL','org.iso.18013.5.1'],
+    ['google','com.google.wallet.idcard.1','org.iso.18013.5.1'],
+    ['photo','org.iso.23220.photoid.1','org.iso.23220.1']
+  ]) {
+    const [c]=presetQuery(name).credentials;
+    assert.equal(c.meta.doctype_value,doctype);
+    assert.equal(c.claims.length,1);
+    assert.deepEqual(c.claims[0].path,[ns,'age_over_18']);
+  }
+  const custom=presetQuery('custom',{doctype:' example ',namespace:'test',claim:'flag'});
+  assert.equal(custom.credentials[0].meta.doctype_value,'example');
+  assert.deepEqual(custom.credentials[0].claims[0].path,['test','flag']);
+  assert.throws(()=>presetQuery('custom',{doctype:'a',namespace:' ',claim:'b'}),/invalid_custom/);
+  assert.throws(()=>presetQuery('bad'),/invalid_custom/);
+});
+
+test('encrypted inspector unwraps authenticated JWE but treats the contained credential as unverified',async()=>{
+  const {jwk,privateKey}=await responseKeys();
+  const request=buildRequest(query,jwk);
+  assert.equal(request.data.response_mode,'dc_api.jwt');
+  assert.equal(request.data.client_metadata.jwks.keys[0].d,undefined);
+  assert.equal(privateKey.extractable,false);
+  assert.throws(()=>buildRequest(query,{...jwk,d:'private'}),/encrypted/);
+  const response=await new CompactEncrypt(new TextEncoder().encode(JSON.stringify(sampleResponse().data)))
+    .setProtectedHeader({alg:'ECDH-ES',enc:'A128GCM',kid:jwk.kid}).encrypt(await importJWK(jwk,'ECDH-ES'));
+  const {client,pending,results}=setup();
+  const run=client.request(request,origin,value=>decryptResponse(value,privateKey));
+  assert.deepEqual(pending[0].options.digital.requests,[request]);
+  pending[0].resolve({type:'digital',protocol:PROTOCOL,data:{response}});
+  assert.equal(await run,true);
+  assert.equal(results[0].result.verification,'未検証');
+  assert.match(results[0].result.preview,/SAMPLE_ONLY_NOT_A_REAL_MDOC/);
+});
+
+test('encrypted inspector rejects plaintext and stale decryption while surfacing protocol errors',async()=>{
+  const request=buildRequest(query,(await responseKeys()).jwk);
+  const {client,pending,results,errors}=setup();
+  const plain=client.request(request,origin);
+  pending[0].resolve(sampleResponse());
+  assert.equal(await plain,false);
+  assert.equal(errors[0].message,'encrypted');
+  const denied=client.request(request,origin);
+  pending[1].resolve({type:'digital',protocol:PROTOCOL,data:{error:'access_denied'}});
+  assert.equal(await denied,true);
+  assert.equal(results[0].result.kind,'protocol-error');
+  const {promise,resolve}=Promise.withResolvers();
+  const late=client.request(request,origin,()=>promise);
+  pending[2].resolve({type:'digital',protocol:PROTOCOL,data:{response:'delayed'}});
+  await Promise.resolve();
+  client.cancel();
+  resolve({data:sampleResponse().data});
+  assert.equal(await late,false);
+  assert.equal(results.length,1);
+});

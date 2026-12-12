@@ -66,6 +66,10 @@ export async function buildPages(root = '.', output = 'dist') {
     entryPoints:[join(import.meta.dirname,'../examples/mdoc-lab/client.js')], bundle:true, format:'esm', platform:'browser',
     outfile:join(target,'samples/mdoc-lab/lab.js'), minify:true, legalComments:'eof'
   });
+  await build({
+    entryPoints:[join(import.meta.dirname,'../examples/dc-encryption.js')], bundle:true, format:'esm', platform:'browser',
+    outfile:join(target,'samples/digital-credentials/encryption.js'), minify:true, legalComments:'eof'
+  });
   await writeFile(join(target, 'data.json'), JSON.stringify(data) + '\n');
   await writeFile(join(target, '.nojekyll'), '');
   console.log(`Built Pages: ${data.counts.total} indexed, ${data.documents.length} relevant; public JSON ${Buffer.byteLength(JSON.stringify(data))} bytes`);

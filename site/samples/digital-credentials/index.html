@@ -2,15 +2,58 @@
 <a class="skip" href="#presentation">提示要求へ移動</a><header class="wrap"><a class="brand" href="../../">T<span>Terastack</span></a><nav><a href="../cards-wallets/">カードとウォレット</a><a href="./code.html">サンプルコード</a></nav></header><main class="wrap">
 <section class="hero"><p class="eyebrow">DIGITAL CREDENTIALS API / PRESENTATION</p><h1>ウォレットから、<br>属性の提示を受け取る。</h1><p class="intro">対応ブラウザからデジタルウォレットを呼び出し、本人が許可した提示応答を観察します。初期値ではmDLの「18歳以上」属性だけを要求します。</p><p class="simulation">これは提示APIの呼び出しと応答表示のサンプルです。証明書の署名・信頼・失効・holder binding等は検証しません。データの受信は本人確認・年齢確認の成功を意味しません。</p><p>NFCタグのデータを見る場合は<a href="../web-nfc/">NDEFリーダー</a>へ。カードをかざす操作やNDEFの読み取りは、このページでは行いません。</p></section>
 <p><a href="../mdoc-lab/">テスト用mDLをブラウザで復号し、署名を検証する →</a></p>
+<p><a href="#presentation">自端末での提示を診断する ↓</a></p>
 <section id="mynumber">
 <h2>Google ウォレットのマイナンバーカード</h2>
-<p>Android の Chrome からカード代替電磁的記録の提示を求めるには、Google Wallet の RP オンボーディングとデジタル庁の利用手続が必要です。下の mDL 用エディターとは別の処理です。</p>
+<p>Android の Chrome からカード代替電磁的記録の提示を求めるには、Google Wallet の RP オンボーディングとデジタル庁の利用手続が必要です。下の 汎用エディターとは別の処理です。</p>
 <p><a href="https://www.digital.go.jp/policies/mynumber/mynumbercard-mdoc#non-face-to-face-procedure">デジタル庁の非対面利用手続</a> / <a href="https://developers.google.com/wallet/identity/verify/relying-party-onboarding">Google の登録手続</a></p>
 <div class="steps" hidden id="mynumber-actions"><button id="mynumber-prepare">署名付き要求を準備</button><button id="mynumber-present" disabled>マイナンバーカードの提示を求める</button><button id="mynumber-cancel" disabled>中止</button></div>
 <p id="mynumber-status" role="status">この公開サンプルには確認用サーバーが接続されていないため、提示要求は無効です。</p>
 </section>
-<section id="presentation"><h2>mDL などの提示属性を確認する</h2><p>対応するブラウザ・OSと、OpenID4VP対応ウォレット、該当形式のテスト用証明書が必要です。APIが存在していても、提示できる証明書があるとは限りません。</p><p id="support" class="environment"></p><p>使用するプロトコル：<code id="protocol"></code></p><label for="query">DCQL query（要求する証明書・属性の条件）</label><textarea id="query" rows="17" maxlength="32768" spellcheck="false"></textarea><p class="muted">氏名・生年月日・住所は初期値では要求しません。ウォレットが使用するdoctype・属性名・証明書形式に合わせて編集できます。構造の簡易チェックのみで、DCQL全体の適合性を検証するエディターではありません。</p><div class="steps"><button id="preview">要求のプレビュー</button><button id="reset-query" class="secondary">初期値に戻す</button></div><details><summary>要求データを見る</summary><pre id="request-data">{}</pre></details><p>OpenID4VP 1.0のunsigned要求・非暗号化応答モード<code>dc_api</code>を使用します。呼び出しごとに32バイトの乱数から新しいnonceを作ります。署名付き要求や暗号化応答を必須とするウォレット・発行者の方針には対応しません。</p><div class="steps"><button id="request" disabled>ウォレットに提示を求める</button><button id="cancel" class="secondary" disabled>要求を中止</button><button id="clear" class="secondary">応答とプレビューを消す</button></div><p id="status" role="status" aria-live="polite">対応状況を確認しています…</p><p>提示する内容はブラウザ・ウォレット側でも確認してください。ウォレットが開いてページが一時的に隠れても応答を待ちます。中止・クリア・ページ離脱後に遅れて届く応答は表示しません。</p></section>
+<section id="presentation">
+<h2>自端末での提示を診断する</h2>
+<p id="support" class="environment"></p>
+<details><summary>ブラウザとプロトコルの対応状況</summary>
+<pre id="diagnostics"></pre>
+<p>判定できるのはブラウザ側の利用可否です。登録済みの証明書や対応ウォレットを列挙することはできません。署名付き要求は診断のみです。</p></details>
+<details id="setup"><summary>QRコードだけが出るとき・Androidの準備</summary>
+<p>QRは別端末から提示する選択肢です。このページから自端末の選択を強制したり、QRが出た原因を特定したりすることはできません。次の順で確認してください。</p>
+<ol>
+<li>テスト用Android端末に <a href="https://apps.multipaz.org/">Multipaz 公式配布サイト</a>から Test App を導入します。所属先の端末ポリシーに従ってください。</li>
+<li>アプリの「Document Store」で「Create Test Documents in Platform Secure Area」を選び、テスト用mDLが追加されたことを確認します。</li>
+<li>設定の「Digital Credentials API Options」で「Protocol: openid4vp-v1-unsigned」があれば有効にします。アプリの版や端末により表示・対応範囲が異なります。</li>
+<li>同じ端末のChromeでこのページを直接開き、mDLと暗号化応答を選んで「鍵を準備してプレビュー」→「ウォレットに提示を求める」を押します。</li>
+<li>候補が出ない場合は、証明書の種類・属性とウォレットの要求署名ポリシーを確認し、架空の証明書に限り応答方式だけを切り替えて比較します。</li>
+</ol>
+<p>「架空の応答を表示」やmDL検証ページのデモでは端末に証明書は追加されません。Google Walletのマイナンバーカードは以下のプリセットの対象外です。</p></details>
+<div class="choices">
+<label>テスト証明書の種類<select id="preset">
+<option value="mdl">mDL（モバイル運転免許証）</option>
+<option value="photo">ISO Photo ID</option>
+<option value="google">Google Wallet ID pass（旧形式）</option>
+<option value="custom">カスタム mdoc</option>
+<option value="manual">DCQLを直接編集</option></select></label>
+<label>応答方式<select id="mode"><option value="dc_api">非暗号化 · dc_api</option><option value="dc_api.jwt">暗号化 · dc_api.jwt</option></select></label>
+</div>
+<div id="custom" hidden>
+<label>doctype<input id="doctype" maxlength="256" placeholder="例：org.example.test"></label>
+<label>名前空間<input id="namespace" maxlength="256" placeholder="例：org.example"></label>
+<label>属性名<input id="claim" maxlength="256" value="age_over_18"></label>
+</div>
+<p id="hint" class="muted"></p>
+<p>要求プロトコル　<code id="protocol"></code></p>
+<p>テスト証明書だけを使用してください。初期値は18歳以上の属性のみです。証明書種別を変更すると下のDCQLが置き換わります。</p>
+<details id="editor"><summary>DCQLを確認・編集する</summary>
+<label for="query">要求する証明書と属性</label><textarea id="query" rows="15" maxlength="32768" spellcheck="false"></textarea>
+<p class="muted">編集すると直接編集モードに移ります。構造の簡易チェックのみを行います。</p></details>
+<div class="steps"><button id="preview">要求のプレビュー</button><button id="reset-query" class="secondary">初期値に戻す</button></div>
+<details><summary>要求データを見る</summary><pre id="request-data">{}</pre></details>
+<p>署名なしの要求です。暗号化を選ぶと毎回新しい鍵を準備し、端末内でJWEを復号します。自動で非暗号化に切り替えることはありません。</p>
+<div class="steps"><button id="request" disabled>ウォレットに提示を求める</button><button id="cancel" class="secondary" disabled>要求を中止</button><button id="clear" class="secondary">応答とプレビューを消す</button></div>
+<p id="status" role="status" aria-live="polite">対応状況を確認しています…</p>
+<details id="failure" hidden><summary>エラーの詳細</summary><pre id="error-detail"></pre></details>
+<p>提示項目はウォレット側でも確認してください。中止・クリア・ページ離脱後に遅れて届く応答は表示しません。</p></section>
 <section class="sample"><h2>ウォレットがなくても表示を試す</h2><p>架空のvp_tokenの表示例です。有効な証明書ではなく、端末やウォレットの対応を確認するものでもありません。</p><button id="sample">架空の応答を表示</button></section>
-<section><p class="eyebrow">RECEIVED / NOT VERIFIED</p><h2>受信した応答</h2><span id="source" class="badge">未受信</span><p id="result-note" class="simulation">受信後も、証明書の検証は行いません。</p><pre id="response">まだ応答はありません。</pre><details><summary>この応答に対応する要求のnonceとOrigin</summary><pre id="context">{}</pre></details><p>応答の文字列を表示するだけで、mdoc・SD-JWT等の内容を復号・検証・承認しません。未検証の値を使ったログイン、閲覧許可、年齢判定は行いません。ウォレットがエラーを返す場合は、Promiseが成功してもエラー応答として表示します。</p></section>
-<section><h2>データの扱いと、実運用への境界</h2><p>汎用エディターで受信した応答は検証サーバーへ送信せず、Local Storage等にも保存しません。直近の応答だけをメモリーに保持し、クリア・再読み込みで消せます。ブラウザ・OS・ウォレット自身の選択や処理では、各サービスによる通信が発生する場合があります。</p><p>実運用では提示応答に含まれる署名、信頼する発行者、期限・失効、holder binding、nonce・Originとの結合、要求した属性・形式との整合を適切な検証実装で確認してください。DC APIの応答audienceは<code>origin:</code>を付けたOriginです。ブラウザによる仲介だけで証明書の有効性が保証されるわけではありません。</p><p>mDL 用エディターは提示受信（<code>navigator.credentials.get</code>）のみを扱います。証明書の発行・ウォレットへの追加、署名付き要求、JWE復号、検証サーバーは含みません。</p><p><a href="./code.html">実行コードと実機確認手順 →</a> / <a href="https://w3c-fedid.github.io/digital-credentials/">Digital Credentials API仕様</a> / <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html">OpenID4VP / DC API</a></p></section>
+<section><p class="eyebrow">RECEIVED / NOT VERIFIED</p><h2>受信した応答</h2><span id="source" class="badge">未受信</span><p id="result-note" class="simulation">受信後も、証明書の検証は行いません。</p><pre id="response">まだ応答はありません。</pre><details><summary>この応答に対応する要求のnonceとOrigin</summary><pre id="context">{}</pre></details><p>暗号化応答ではJWEを復号して表示しますが、mdoc・SD-JWT等の内容を復号・検証・承認しません。未検証の値を使ったログイン、閲覧許可、年齢判定は行いません。ウォレットがエラーを返す場合は、Promiseが成功してもエラー応答として表示します。</p></section>
+<section><h2>データの扱いと、実運用への境界</h2><p>汎用エディターで受信した応答は検証サーバーへ送信せず、Local Storage等にも保存しません。直近の応答だけをメモリーに保持し、クリア・再読み込みで消せます。ブラウザ・OS・ウォレット自身の選択や処理では、各サービスによる通信が発生する場合があります。</p><p>実運用では提示応答に含まれる署名、信頼する発行者、期限・失効、holder binding、nonce・Originとの結合、要求した属性・形式との整合を適切な検証実装で確認してください。DC APIの応答audienceは<code>origin:</code>を付けたOriginです。ブラウザによる仲介だけで証明書の有効性が保証されるわけではありません。</p><p>汎用エディターは提示受信（<code>navigator.credentials.get</code>）のみを扱います。証明書の発行・ウォレットへの追加、署名付き要求、検証サーバーは含みません。</p><p><a href="./code.html">実行コードと実機確認手順 →</a> / <a href="https://w3c-fedid.github.io/digital-credentials/">Digital Credentials API仕様</a> / <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html">OpenID4VP / DC API</a></p></section>
 </main><footer class="wrap"><a href="../cards-wallets/">カードとウォレットの比較</a><a href="../">サンプル一覧</a></footer></body></html>

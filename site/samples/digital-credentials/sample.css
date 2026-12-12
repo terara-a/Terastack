@@ -1,2 +1,9 @@
 .environment{padding:16px 18px;background:#e4efe7;border-radius:8px}textarea{font:13px/1.6 ui-monospace,monospace;display:block;width:100%;max-width:100%;padding:14px;color:inherit;background:#fff;border:1px solid #b9c9bd;border-radius:8px;resize:vertical;margin:8px 0}pre{max-height:540px;overflow:auto}#status{padding:14px 18px;border:1px solid var(--border);border-radius:8px;background:white}#status[data-error=true]{border-color:#b54f35;background:#fff0e9}header,nav{gap:16px;flex-wrap:wrap}.sample button{margin-top:0}code{overflow-wrap:anywhere}
 #mynumber-actions[hidden]{display:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin:24px 0}
+.choices label,#custom label{font-size:15px;min-width:0}
+#custom label{margin:12px 0}
+#setup li{margin:10px 0;overflow-wrap:anywhere}
+#presentation pre{max-height:340px}
+#failure pre{background:#fff0e9}
+#hint{overflow-wrap:anywhere}
