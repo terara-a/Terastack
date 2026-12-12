@@ -52,14 +52,29 @@ HTTPSかつトップレベルのページで実行します。`DigitalCredential
 API存在・プロトコル許可のチェックは、OS・ウォレット・証明書の存在や要求を受け付けることの保証ではありません。
 
 1. 対応するブラウザ・OSとOpenID4VP 1.0対応ウォレットを用意します。
-2. テスト用のmDL証明書があり、unsigned要求と非暗号化応答モード`dc_api`を許可することを確認します。
+2. テスト証明書を用意し、署名なし要求と選択した応答方式を許可することを確認します。
 3. HTTPSの実行ページを直接開き、必要ならDCQL queryをテスト証明書に合わせます。
-4. 「ウォレットに提示を求める」を押し、要求元Originと要求属性を確認して提示します。
+4. 暗号化を選んだ場合は「鍵を準備してプレビュー」を押します。「ウォレットに提示を求める」を押し、要求元Originと要求属性を確認して提示します。
 5. 応答が「ウォレット応答（未検証）」として表示されることを確認します。年齢判定・認証成功としては扱いません。
 6. キャンセル・該当証明書なし・拒否・プロトコルエラーを確認します。再試行で要求nonceが変わることも確認します。
 7. クリアで応答と要求プレビューが消え、遅れて届く応答も表示されないことを確認します。
 
-署名付き要求、検証者の事前登録、暗号化応答などを必須にするウォレット・発行者・エコシステムではこのサンプルの要求は受け付けられません。`dc_api.jwt`の要求やJWE復号は未実装です。互換性のための旧draftプロトコルへの自動フォールバックもしません。
+署名付き要求や検証者の事前登録が必須のウォレットには、この汎用要求だけでは対応できません。署名付きプロトコルと ISO mdoc の事前照会は診断のみです。利用できるプロトコルの事前照会に対応していないブラウザでは「照会不可」と表示します。
+
+## QRコードだけが表示される場合
+
+QRは別端末で提示するための選択肢です。ページは自端末からの提示を強制できず、QRの表示、証明書の有無、キャンセルの正確な理由を取得できません。診断にはブラウザでの許可状態、要求のプレビュー、処理段階とブラウザのエラー情報を使います。端末固有の情報が含まれる場合があるため、共有時は応答やエラー内容を確認してください。
+
+1. テスト用Android端末で [Multipaz Test App](https://github.com/openwallet-foundation/multipaz/tree/main/samples/testapp) を用意します。[開発元のAndroidアプリ配布ページ](https://apps.multipaz.org/)を利用できます。Google Walletの環境切り替えは不要です。
+2. [Document Store](https://github.com/openwallet-foundation/multipaz/blob/main/samples/testapp/src/commonMain/kotlin/org/multipaz/testapp/ui/DocumentStoreScreen.kt) で「Create Test Documents in Platform Secure Area」を実行し、テスト用mDLを確認します。署名は ES256 を使います。
+3. [設定](https://github.com/openwallet-foundation/multipaz/blob/main/samples/testapp/src/commonMain/kotlin/org/multipaz/testapp/ui/SettingsScreen.kt) の「Digital Credentials API Options」で `openid4vp-v1-unsigned` があれば有効にします。アプリの版や端末により対応状況は異なります。
+4. 同じ端末のChromeでmDLを選び、暗号化方式から試します。結果を比較する際は架空の証明書だけを使い、属性または応答方式を1つずつ変更してください。検証ページ内での架空データ生成はAndroidに証明書を登録しません。
+
+[Googleの属性一覧](https://developers.google.com/wallet/identity/verify/supported-credential-attributes)に沿って ISO Photo ID と旧 Google ID pass の doctype・名前空間を個別に試せます。プリセットは要求形式の比較用です。Googleの本番登録や署名の要件を満たすものではありません。マイナンバーカードは対象外です。
+
+## 暗号化応答
+
+`dc_api` は平文、`dc_api.jwt` は ECDH-ES / P-256 / A128GCM です。暗号化モードの準備時に取り出し不可の一時秘密鍵を作り、公開鍵だけを要求に含めます。応答のJWEを復号し、内容を未検証として表示します。暗号文の上限は524288文字です。復号に失敗しても平文に自動変更しません。鍵は再試行で作り直し、要求変更・中止・クリア・ページ離脱時に破棄します。mDLの発行者署名・端末署名の検証には[専用ページ](mdoc-lab.md)を使います。
 
 ## 応答を受け取った後
 

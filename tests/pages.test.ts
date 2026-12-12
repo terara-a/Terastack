@@ -53,6 +53,9 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     assert.match(await readFile(`${root}/dist/samples/mdoc-lab/lab.js`,'utf8'),/OpenID4VPDCAPIHandover/);
     const inspector=await readFile(`${root}/dist/samples/digital-credentials/index.html`,'utf8');
     assert.ok(inspector.includes('../mdoc-lab/'));
+    assert.match(inspector,/id="diagnostics"/);
+    assert.match(inspector,/value="dc_api.jwt"/);
+    assert.ok((await readFile(`${root}/dist/samples/digital-credentials/encryption.js`,"utf8")).includes("decryptResponse"));
     assert.match(inspector,/hidden id="mynumber-actions"/);
     assert.doesNotMatch(inspector,/data-endpoint/);
     const comparison=await readFile(`${root}/dist/samples/cards-wallets/index.html`,'utf8');

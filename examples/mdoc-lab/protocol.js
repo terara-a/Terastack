@@ -1,7 +1,8 @@
 import 'reflect-metadata';
 import {X509Certificate} from '@peculiar/x509';
 import {encode, decode, Tagged} from 'cborg';
-import {base64url, calculateJwkThumbprint, compactDecrypt, exportJWK, generateKeyPair} from 'jose';
+import {base64url, calculateJwkThumbprint} from 'jose';
+import {responseKeys, decryptResponse} from '../dc-encryption.js';
 import {PROTOCOL} from '../../site/samples/digital-credentials/presentation.js';
 
 export const namespace = 'org.iso.18013.5.1';
@@ -17,8 +18,7 @@ function check(ok, reason = 'format') {
 export async function prepare(origin, selected) {
   const names = fields.filter(name => selected.includes(name));
   check(names.length && names.length === selected.length, 'selection');
-  const {privateKey, publicKey} = await generateKeyPair('ECDH-ES', {crv:'P-256'});
-  const jwk = {...await exportJWK(publicKey), use:'enc', alg:'ECDH-ES', kid:'1'};
+  const {privateKey, jwk} = await responseKeys();
   const nonce = base64url.encode(crypto.getRandomValues(new Uint8Array(32)));
   const request = {protocol:PROTOCOL, data:{
     response_type:'vp_token', response_mode:'dc_api.jwt', nonce,
@@ -95,12 +95,7 @@ export async function inspect(session, credential) {
   check(credential?.type === 'digital' && credential.protocol === PROTOCOL, 'protocol');
   const data = credential.data;
   check(data && typeof data === 'object' && !('error' in data), 'wallet');
-  check(typeof data.response === 'string' && data.response.length <= 524288, 'encrypted');
-  const {plaintext, protectedHeader} = await compactDecrypt(data.response, session.privateKey, {
-    keyManagementAlgorithms:['ECDH-ES'], contentEncryptionAlgorithms:['A128GCM']
-  }).catch(() => { throw new Error('decrypt'); });
-  check(protectedHeader.kid === '1' && protectedHeader.epk?.crv === 'P-256', 'encrypted');
-  const token = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(plaintext)).vp_token;
+  const {data:{vp_token:token}, protectedHeader} = await decryptResponse(data.response, session.privateKey);
   check(Array.isArray(token?.mdl) && token.mdl.length === 1 && typeof token.mdl[0] === 'string');
   const response = unpack(base64url.decode(token.mdl[0]));
   const docs = response.get('documents');
