@@ -22,4 +22,5 @@ jobs:
       - run: npm run test:ephemeral-workplace
       - run: npm run test:web-nfc
       - run: npm run test:digital-credentials
+      - run: npm run test:mdoc-lab
       - run: npm run test:merge-catalog

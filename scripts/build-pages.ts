@@ -1,3 +1,4 @@
+import {build} from 'esbuild';
 import {readFile, readdir, mkdir, copyFile, writeFile, cp, rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {validateOpenIDReviews, openIDReviewState} from './reviews.ts';
@@ -60,6 +61,11 @@ export async function buildPages(root = '.', output = 'dist') {
   for (const file of ['index.html', 'style.css', 'app.js', 'favicon.svg', 'favicon.png']) await copyFile(join(root, 'site', file), join(target, file));
   await rm(join(target,'samples'),{recursive:true,force:true});
   await cp(join(root,'site/samples'),join(target,'samples'),{recursive:true});
+  // Bundle locally so no third-party scripts or CDN requests run in the credential page.
+  await build({
+    entryPoints:[join(import.meta.dirname,'../examples/mdoc-lab/client.js')], bundle:true, format:'esm', platform:'browser',
+    outfile:join(target,'samples/mdoc-lab/lab.js'), minify:true, legalComments:'eof'
+  });
   await writeFile(join(target, 'data.json'), JSON.stringify(data) + '\n');
   await writeFile(join(target, '.nojekyll'), '');
   console.log(`Built Pages: ${data.counts.total} indexed, ${data.documents.length} relevant; public JSON ${Buffer.byteLength(JSON.stringify(data))} bytes`);
