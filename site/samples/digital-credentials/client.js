@@ -32,3 +32,8 @@ $('clear').addEventListener('click',()=>{client.cancel();clearResult();show('req
 $('sample').addEventListener('click',()=>{client.cancel();clearResult();show('request-data',{});display(inspectResponse(sampleResponse()),'サンプルデータ（実証明書ではありません）',{sample:true,note:'架空の応答です。APIやウォレットを呼び出していません。'});status('架空の表示例です。ウォレットの提示や証明書の検証は行っていません。');});
 // Native wallet UI may hide this page: unlike NFC scanning, do not abort on visibilitychange.
 window.addEventListener('pagehide',()=>client.cancel());
+
+// Only the RP deployment supplies a same-origin endpoint and disclosure notice.
+if ($('mynumber').dataset.endpoint) {
+  import('./google-wallet.js').then(({bindMyNumber}) => bindMyNumber($('mynumber')));
+}

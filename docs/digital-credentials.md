@@ -3,6 +3,9 @@
 - [カードとウォレットの共通入口・比較](https://terara-a.github.io/Terastack/samples/cards-wallets/)
 - [Digital Credentials APIの実行ページ](https://terara-a.github.io/Terastack/samples/digital-credentials/)
 - [別ページのサンプルコード](https://terara-a.github.io/Terastack/samples/digital-credentials/code.html)
+- [Google ウォレットのマイナンバーカード用の署名付き要求と導入条件](../examples/google-wallet/README.md)
+
+以下は公開ページの汎用エディターについての説明です。マイナンバーカード用の処理は別途サーバー連携を設定した環境でのみ動作します。
 
 ## NFCと同じ実行ページにしない理由
 
