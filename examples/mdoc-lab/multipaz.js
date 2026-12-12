@@ -1,0 +1,17 @@
+// Multipaz Test App, TestAppBundledIacas.IACA_CERT_PEM (EC only).
+// https://github.com/openwallet-foundation/multipaz/blob/c3fe8a26bbbff435ee81fd81e29cae4ea0f1808f/samples/testapp/src/commonMain/kotlin/org/multipaz/testapp/TestAppBundledIacas.kt
+// The test signing key is public. Never use this anchor for identity decisions.
+export const multipazPem = `-----BEGIN CERTIFICATE-----
+MIICpjCCAi2gAwIBAgIQHyvMrE3RZ4oX+HFDYeHDtzAKBggqhkjOPQQDAzAuMR8wHQYDVQQDDBZP
+V0YgTXVsdGlwYXogVEVTVCBJQUNBMQswCQYDVQQGEwJVUzAeFw0yNDEyMDEwMDAwMDBaFw0zNDEy
+MDEwMDAwMDBaMC4xHzAdBgNVBAMMFk9XRiBNdWx0aXBheiBURVNUIElBQ0ExCzAJBgNVBAYTAlVT
+MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAE+QDye70m2O0llPXMjVjxVZz3m5k6agT+wih+L79b7jyq
+Ul99sbeUnpxaLD+cmB3HK3twkA7fmVJSobBc+9CDhkh3mx6n+YoH5RulaSWThWBfMyRjsfVODkos
+HLCDnbPVo4IBDjCCAQowDgYDVR0PAQH/BAQDAgEGMBIGA1UdEwEB/wQIMAYBAf8CAQAwTAYDVR0S
+BEUwQ4ZBaHR0cHM6Ly9naXRodWIuY29tL29wZW53YWxsZXQtZm91bmRhdGlvbi1sYWJzL2lkZW50
+aXR5LWNyZWRlbnRpYWwwVgYDVR0fBE8wTTBLoEmgR4ZFaHR0cHM6Ly9naXRodWIuY29tL29wZW53
+YWxsZXQtZm91bmRhdGlvbi1sYWJzL2lkZW50aXR5LWNyZWRlbnRpYWwvY3JsMB0GA1UdDgQWBBSr
+ZRvgVsKQU/Hdf2zkh75o3mDJ9TAfBgNVHSMEGDAWgBSrZRvgVsKQU/Hdf2zkh75o3mDJ9TAKBggq
+hkjOPQQDAwNnADBkAjAciPNHDDsB4qeUja6RPzgFdOS3zbWTBXyPbjfRJDo3nrnXxirEEYh1YSID
+bs0/1scCMG/nV5cMCZbC3QASVS1H6170NR2KYQ/1C8uvuS/c1b0YyilAY9XXvQhISdWcKFRM/Q==
+-----END CERTIFICATE-----`;

@@ -10,7 +10,7 @@
 <main class="wrap">
 <section class="hero">
 <p class="eyebrow">DIGITAL CREDENTIALS API / MDOC</p>
-<h1>テスト用mDLを復号し、<br>署名を確かめる。</h1>
+<h1>テスト用mDLを復号し、<br>署名と期限を確かめる。</h1>
 <p class="intro">モバイル運転免許証（mDL）の提示をブラウザ内で検証します。まずは「架空のmDLで試す」で、ウォレットを使わずに全工程を体験できます。</p>
 <p class="simulation">テスト証明書専用です。実際の免許証やマイナンバーカードは使用しないでください。本人確認や年齢判定には使えません。</p>
 </section>
@@ -23,10 +23,19 @@
 <label><input type="checkbox" value="issuing_country">発行国 <code>issuing_country</code></label>
 <label><input type="checkbox" value="family_name">姓 <code>family_name</code></label>
 </fieldset>
+<label class="compare"><input type="checkbox" id="compare">前回の提示と指紋を比較する</label>
+<p class="muted">オンの間は、同じページ内で直前の端末公開鍵とMSOの指紋のみを比較用に保持します。デモは毎回別の鍵を生成します。</p>
 <div class="steps"><button id="demo" disabled>架空のmDLで試す</button></div>
 <hr>
 <h3>テストウォレットを使う場合</h3>
 <p><a href="../digital-credentials/#presentation">QRだけが出る場合の診断・テストウォレットの準備 →</a></p>
+<details><summary>照合するIACA（発行認証局）を選ぶ</summary>
+<p>既定は Multipaz Test App のテスト用IACAです。署名用秘密鍵が公開されているため、一致しても本人や公的資格は保証されません。</p>
+<label for="anchor">別のテスト用IACAを使用（PEM / DER、1枚）</label>
+<input type="file" id="anchor" accept=".crt,.cer,.der,.pem">
+<p class="muted">信頼できる経路で入手した公開証明書だけを選択してください。提示応答の証明書を自動で信頼することはありません。デモは独立した一時IACAを使います。</p>
+<button id="default-anchor" class="secondary">Multipaz に戻す</button>
+</details>
 <p id="support">対応状況を確認中…</p>
 <div class="steps"><button id="prepare" class="secondary" disabled>要求を準備</button><button id="present" disabled>提示を求める</button></div>
 <details><summary>公開鍵と要求内容を見る</summary><pre id="request">未作成</pre></details>
@@ -36,18 +45,40 @@
 <h2>検証結果</h2>
 <p id="status" role="status">読み込み中…</p>
 <div id="result" hidden>
+<dl id="summary"></dl>
+<h3>受け取った属性</h3>
 <dl id="attributes"></dl>
 <ul>
 <li>JWE 復号と認証タグの確認</li>
 <li>発行者署名と属性のハッシュの照合</li>
 <li>端末署名と Origin・nonce・公開鍵の照合</li>
 </ul>
-<details><summary>属性と証明書の指紋を見る</summary><pre id="json"></pre></details>
+<p id="comparison"></p>
+<details><summary>全項目をJSONで見る</summary><pre id="json"></pre></details>
 </div>
-<p class="muted">発行者の公開鍵は応答に含まれる証明書から取得します。信頼できる発行者かどうか、証明書・mDLの有効期間や失効状態は確認しません。</p>
+<p class="muted">失効状態は未確認です。属性は署名とハッシュが一致すれば、期間外やIACA不一致の場合も調査用に表示します。</p>
 <button id="clear" class="secondary">中止してデータを消す</button>
 </section>
 </div>
+<section id="report" hidden>
+<p class="eyebrow">03 / TRUST &amp; VALIDITY</p>
+<h2>発行者と有効期間</h2>
+<p id="checked"></p>
+<div class="reports">
+<article><h3>資格情報の有効期間（MSO）</h3>
+<dl id="dates"></dl>
+<p class="muted">更新予定日は失効日ではありません。MSOの期限は運転免許そのものの期限とは別です。</p></article>
+<article><h3>端末との結び付き</h3>
+<dl id="binding"></dl>
+<p class="muted">署名は対応する秘密鍵の使用を示します。端末の個体識別、鍵の保管方式、生体認証の実施までは確認できません。</p></article>
+<article><h3>発行者署名用証明書</h3><dl id="signer"></dl></article>
+<article><h3>選択したIACA</h3><dl id="root"></dl></article>
+<article><h3>直接発行の確認</h3><dl id="checks"></dl>
+<p class="muted">IACAから署名用証明書への直接署名だけを扱います。中間認証局を含む経路は検証しません。</p></article>
+<article><h3>失効情報の参照先</h3><dl id="revocation"></dl>
+<p class="muted">CRL・OCSPは証明書用、MSOのステータス情報は資格情報用です。どの参照先にも接続しません。記載がない場合も失効状態は不明です。</p></article>
+</div>
+</section>
 <section>
 <h2>実機で試す前に</h2>
 <p>Android の Chrome でこのページを直接開き、テスト用mDLを登録したウォレットを使用してください。OpenID4VP 1.0 の署名なし要求と暗号化応答に対応している必要があります。要求を準備したら、内容を確認し「提示を求める」を押します。</p>
