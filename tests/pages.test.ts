@@ -40,6 +40,10 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
       assert.equal(await readFile(`${root}/dist/samples/ephemeral-workplace/${file}`,'utf8'), await readFile(`site/samples/ephemeral-workplace/${file}`,'utf8'));
     }
     assert.ok((await readFile(`${root}/dist/samples/index.html`,'utf8')).includes('./ephemeral-workplace/'));
+    for(const file of ['index.html','code.html','client.js','code.js','ndef.js','scanner.js','sample.css']) {
+      assert.equal(await readFile(`${root}/dist/samples/web-nfc/${file}`,'utf8'), await readFile(`site/samples/web-nfc/${file}`,'utf8'));
+    }
+    assert.ok((await readFile(`${root}/dist/samples/index.html`,'utf8')).includes('./web-nfc/'));
     const html=await readFile(`${root}/dist/index.html`,'utf8'); assert.ok(html.includes('href="./style.css"')); assert.ok(html.includes('src="./app.js"'));
   } finally { await rm(root,{recursive:true}); }
 });

@@ -158,6 +158,10 @@ Pagesでは認可要求・コード発行・verifierによる交換・リソー�
 
 [1日バイトとゲストアクセス](https://terara-a.github.io/Terastack/samples/ephemeral-workplace/)では、勤務・招待を使う作業再開、自己検品の拒否、出荷承認、招待期限をブラウザ内で試せます。[サンプルコード](https://terara-a.github.io/Terastack/samples/ephemeral-workplace/code.html)は別ページです。[操作手順・設計と動作範囲](docs/ephemeral-workplace.md)を参照してください。
 
+### Web NFC / NDEFリーダー
+
+[Android向けNDEFリーダー](https://terara-a.github.io/Terastack/samples/web-nfc/)は、Web NFC対応ブラウザからNDEFタグを読み、テキスト・URL・MIMEデータ・バイト列を表示します。読み取り専用で、データは外部送信しません。[別ページのサンプルコード](https://terara-a.github.io/Terastack/samples/web-nfc/code.html)と[対応範囲・Android実機の確認手順](docs/web-nfc.md)を用意しています。交通系ICカードの残高や独自領域の読み出しには対応しません。
+
 ## 設定不要になった項目
 
 有料モデル API 分類は廃止し、CPU 候補抽出だけを使用します。`CLASSIFIER_*` の Variables／Secrets と `CLASSIFICATION_ENGINE` は削除できます。GHA の `models` モード・`max_usd` 引数は廃止しました。実行時は `mode` と `limit` だけ指定してください。

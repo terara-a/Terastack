@@ -15,6 +15,7 @@
     "collect:openid": "python3 collector/openid.py",
     "test:openid": "python3 -m unittest discover -s collector -p 'test_*.py'",
     "test:ephemeral": "node tests/ephemeral.test.ts",
-    "test:ephemeral-workplace": "node tests/ephemeral-workplace.test.ts"
+    "test:ephemeral-workplace": "node tests/ephemeral-workplace.test.ts",
+    "test:web-nfc": "node tests/web-nfc.test.ts"
   }
 }
