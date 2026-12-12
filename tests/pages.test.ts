@@ -44,9 +44,12 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
       assert.equal(await readFile(`${root}/dist/samples/web-nfc/${file}`,'utf8'), await readFile(`site/samples/web-nfc/${file}`,'utf8'));
     }
     assert.ok((await readFile(`${root}/dist/samples/index.html`,'utf8')).includes('./web-nfc/'));
-    for(const file of ['index.html','code.html','client.js','code.js','presentation.js','sample.css']) {
+    for(const file of ['index.html','code.html','client.js','code.js','presentation.js','google-wallet.js','sample.css']) {
       assert.equal(await readFile(`${root}/dist/samples/digital-credentials/${file}`,'utf8'),await readFile(`site/samples/digital-credentials/${file}`,'utf8'));
     }
+    const inspector=await readFile(`${root}/dist/samples/digital-credentials/index.html`,'utf8');
+    assert.match(inspector,/hidden id="mynumber-actions"/);
+    assert.doesNotMatch(inspector,/data-endpoint/);
     const comparison=await readFile(`${root}/dist/samples/cards-wallets/index.html`,'utf8');
     assert.ok(comparison.includes('../web-nfc/'));assert.ok(comparison.includes('../digital-credentials/'));
     const html=await readFile(`${root}/dist/index.html`,'utf8'); assert.ok(html.includes('href="./style.css"')); assert.ok(html.includes('src="./app.js"'));

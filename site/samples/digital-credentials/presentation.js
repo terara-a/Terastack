@@ -16,12 +16,12 @@ export function buildRequest(queryText) {
   const nonce=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return {protocol:PROTOCOL,data:{response_type:'vp_token',response_mode:'dc_api',nonce,dcql_query:query}};
 }
-export function supportStatus({DigitalCredential,credentials,secure,topLevel}) {
+export function supportStatus({DigitalCredential,credentials,secure,topLevel},protocol=PROTOCOL) {
   if(!secure) return {available:false,reason:'https_required'};
   if(!topLevel) return {available:false,reason:'top_level_required'};
   if(typeof DigitalCredential==='undefined' || typeof credentials?.get!=='function') return {available:false,reason:'api_unavailable'};
   if(typeof DigitalCredential.userAgentAllowsProtocol==='function') {
-    try {return DigitalCredential.userAgentAllowsProtocol(PROTOCOL)?{available:true,reason:'protocol_allowed'}:{available:false,reason:'protocol_not_allowed'};}
+    try {return DigitalCredential.userAgentAllowsProtocol(protocol)?{available:true,reason:'protocol_allowed'}:{available:false,reason:'protocol_not_allowed'};}
     catch {return {available:true,reason:'protocol_check_unavailable'};}
   }
   return {available:true,reason:'protocol_check_unavailable'};
