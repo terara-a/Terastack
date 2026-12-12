@@ -5,6 +5,8 @@
 
 AndroidのWeb NFC対応ブラウザで、ユーザーの操作から`NDEFReader.scan()`を開始し、NDEF対応タグ・カードのレコードを表示します。Web NFC仕様の収集・監視対象への追加は行いません。
 
+ウォレットの属性提示を試す場合は[Digital Credentials API](digital-credentials.md)を使います。NDEFの読み取りとは許可・応答・検証の意味が違うため、[比較用の共通入口](https://terara-a.github.io/Terastack/samples/cards-wallets/)を設け、実行ページは分けています。
+
 ## 読めるもの
 
 NDEFを保存したNFCタグが対象です。ブラウザから取得できた`recordType`、`mediaType`、`id`、`encoding`、`lang`、ペイロードのバイト数・16進数を表示します。
