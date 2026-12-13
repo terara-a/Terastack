@@ -1,4 +1,4 @@
-import {catalog, draw, numberMatches, train} from './game.js';
+import {catalog, draw, gameResult, numberMatches, train} from './game.js';
 
 const $ = id => document.getElementById(id);
 let cards, matches, questions, history, streak, best, reviewing;
@@ -85,8 +85,10 @@ function finish() {
   const total = history.length;
   const score = total - missed.length;
   $('summary').textContent = reviewing ? '復習の結果' : 'ゲーム結果';
-  $('points').textContent = score + ' / ' + total + ' 問正解';
-  $('record').textContent = '正答率 ' + Math.round(score / total * 100) + '%　 最長連続正解 ' + best + ' 問';
+  const result = gameResult(score, total, best, reviewing);
+  $('points').textContent = result.points;
+  $('record').textContent = result.record;
+  $('share').href = result.shareUrl;
   $('review').hidden = !missed.length;
   $('mistakes').textContent = missed.length ? '間違えた札・パスした札' : '全問正解！';
   $('list').replaceChildren();

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {catalog, draw, numberMatches, train} from '../site/games/oauth-karuta/game.js';
+import {catalog, draw, gameResult, numberMatches, train} from '../site/games/oauth-karuta/game.js';
 import {publicData} from '../scripts/build-pages.ts';
 import state from '../catalog/state.json' with {type:'json'};
 import reviewed from '../catalog/reviewed.json' with {type:'json'};
@@ -43,5 +43,19 @@ test('official titles, acronyms and unseen paraphrases identify only the intende
 test('generic and unrelated answers earn no points', () => {
   for (const answer of ['OAuth', 'OAuth 2.0', 'JWT', 'Token', '認可コードフロー', 'トークンの有効期限', '天気予報', '']) {
     assert.ok(!cards.some(c => matches(answer, c.number)), answer);
+  }
+});
+
+test('X intent shares only the current score and public game URL', () => {
+  for (const [result, expected] of [
+    [gameResult(8, 10, 4, false), 'OAuth RFC かるた\n8 / 10 問正解\n正答率 80%　最長連続正解 4 問'],
+    [gameResult(2, 3, 1, true), 'OAuth RFC かるた（復習）\n2 / 3 問正解\n正答率 67%　最長連続正解 1 問']
+  ] as const) {
+    const intent = new URL(result.shareUrl);
+    assert.equal(intent.origin + intent.pathname, 'https://x.com/intent/tweet');
+    assert.deepEqual(Object.fromEntries(intent.searchParams), {
+      text: expected + '\n#Terastack',
+      url: 'https://terara-a.github.io/Terastack/games/oauth-karuta/'
+    });
   }
 });
