@@ -59,8 +59,10 @@ export async function buildPages(root = '.', output = 'dist') {
   const data = publicData(state, reports, await read('catalog/reviewed.json', {}), await read('catalog/candidates.json', {}), await read('reports/semantic/progress.json', null), await read('catalog/openid.json', null));
   const target = join(root, output); await mkdir(target, {recursive: true});
   for (const file of ['index.html', 'style.css', 'app.js', 'favicon.svg', 'favicon.png']) await copyFile(join(root, 'site', file), join(target, file));
-  await rm(join(target,'samples'),{recursive:true,force:true});
-  await cp(join(root,'site/samples'),join(target,'samples'),{recursive:true});
+  for (const dir of ['samples', 'games']) {
+    await rm(join(target, dir), {recursive:true, force:true});
+    await cp(join(root, 'site', dir), join(target, dir), {recursive:true});
+  }
   // Bundle locally so no third-party scripts or CDN requests run in the credential page.
   await build({
     entryPoints:[join(import.meta.dirname,'../examples/mdoc-lab/client.js')], bundle:true, format:'esm', platform:'browser',
