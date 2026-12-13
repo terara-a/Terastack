@@ -58,7 +58,11 @@ export async function buildPages(root = '.', output = 'dist') {
   catch (error: any) { if (error.code !== 'ENOENT') throw error; names = []; }
   const reports = await Promise.all(names.filter(name => name.endsWith('.json')).map(name => read(`reports/daily/${name}`, null)));
   const snapshot = publicData(state, reports, await read('catalog/reviewed.json', {}), await read('catalog/candidates.json', {}), await read('reports/semantic/progress.json', null), await read('catalog/openid.json', null));
-  const data = {...snapshot, karutaAliases: await read('catalog/karuta-aliases.json', {})};
+  const data = {
+    ...snapshot,
+    karutaAliases: await read('catalog/karuta-aliases.json', {}),
+    karutaMnemonics: await read('catalog/karuta-mnemonics.json', {})
+  };
   const target = join(root, output); await mkdir(target, {recursive: true});
   for (const file of ['index.html', 'style.css', 'app.js', 'favicon.svg', 'favicon.png']) await copyFile(join(root, 'site', file), join(target, file));
   for (const dir of ['samples', 'games']) {

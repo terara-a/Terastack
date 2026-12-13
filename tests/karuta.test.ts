@@ -1,3 +1,4 @@
+import mnemonics from '../catalog/karuta-mnemonics.json' with {type:'json'};
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {examples} from '../site/games/oauth-karuta/examples.js';
@@ -69,4 +70,16 @@ test('published generated aliases identify only their intended active RFC', () =
       assert.deepEqual(cards.filter(c => matches(phrase, c.number)).map(c => c.number), [card.number], phrase);
     }
   }
+});
+
+test('reviewed mnemonics have four sounds, grouping the leading 10 for five-digit RFCs', () => {
+  assert.ok(Object.keys(mnemonics).length >= 31);
+  for (const [number, [reading, lead, rest]] of Object.entries(mnemonics)) {
+    assert.match(number, /^(?:\d{4}|10\d{3})$/);
+    assert.match(reading, /^[^・]+(?:・[^・]+){3}$/);
+    assert.ok(lead && rest);
+  }
+  assert.equal(mnemonics['7523'][1], '７号にサイン');
+  assert.match(mnemonics['7628'][2], /SASLでアクセストークン/);
+  assert.match(mnemonics['8707'][2], /リソースインジケーター/);
 });
