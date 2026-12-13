@@ -34,11 +34,15 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     assert.equal(await readFile(`${root}/dist/data.json`,'utf8'),first);
     assert.deepEqual((await readdir(`${root}/dist`)).sort(),['.nojekyll','app.js','data.json','favicon.png','favicon.svg','games','index.html','samples','style.css']);
     assert.ok(!first.includes('NEVER-PUBLISH'));
-    assert.match(await readFile(`${root}/dist/index.html`, 'utf8'), /href="\.\/games\/"/);
+    const home = await readFile(`${root}/dist/index.html`, 'utf8');
     assert.match(await readFile(`${root}/dist/games/index.html`, 'utf8'), /href="\.\/oauth-karuta\/"/);
     for (const file of ['index.html','client.js','game.js','examples.js']) {
       assert.equal(await readFile(`${root}/dist/games/oauth-karuta/${file}`, 'utf8'), await readFile(`site/games/oauth-karuta/${file}`, 'utf8'));
     }
+    const nav = home.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(link => link[1]),
+      ['#catalog', '#updates', './samples/', './games/']);
+    assert.match(home, /<footer[^>]*>[\s\S]*?href="https:\/\/github.com\/terara-a\/Terastack"/);
     assert.ok((await readFile(`${root}/dist/samples/pkce/index.html`,'utf8')).includes('認可コード'));
     assert.deepEqual((await readdir(`${root}/dist/samples/pkce`)).sort(),['client.js','code.html','code.js','index.html','protocol.js','sample.css']);
     for(const file of ['index.html','code.html','client.js','code.js','model.js','sample.css']) {
@@ -66,7 +70,7 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     assert.doesNotMatch(inspector,/data-endpoint/);
     const comparison=await readFile(`${root}/dist/samples/cards-wallets/index.html`,'utf8');
     assert.ok(comparison.includes('../web-nfc/'));assert.ok(comparison.includes('../digital-credentials/'));
-    const html=await readFile(`${root}/dist/index.html`,'utf8'); assert.ok(html.includes('href="./style.css"')); assert.ok(html.includes('src="./app.js"'));
+    assert.ok(home.includes('href="./style.css"')); assert.ok(home.includes('src="./app.js"'));
   } finally { await rm(root,{recursive:true}); }
 });
 test('reviewed specifications override candidates and excluded or stale revisions are hidden',()=>{
