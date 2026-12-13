@@ -90,12 +90,14 @@ export function train(cards) {
   };
 }
 
+export const karutaUrl = 'https://terara-a.github.io/Terastack/games/oauth-karuta/';
+
 export function gameResult(score, total, best, reviewing) {
   const points = `${score} / ${total} 問正解`;
   const record = `正答率 ${Math.round(score / total * 100)}%　最長連続正解 ${best} 問`;
   const title = reviewing ? 'OAuth RFC かるた（復習）' : 'OAuth RFC かるた';
   const intent = new URL('https://x.com/intent/tweet');
   intent.searchParams.set('text', [title, points, record, '#Terastack'].join('\n'));
-  intent.searchParams.set('url', 'https://terara-a.github.io/Terastack/games/oauth-karuta/');
+  intent.searchParams.set('url', !reviewing && total === 10 ? karutaUrl + 'result/' + score + '/' : karutaUrl);
   return {points, record, shareUrl: intent.href};
 }

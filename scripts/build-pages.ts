@@ -1,3 +1,4 @@
+import {buildKarutaResults} from './karuta-results.ts';
 import {build} from 'esbuild';
 import {readFile, readdir, mkdir, copyFile, writeFile, cp, rm} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -63,6 +64,7 @@ export async function buildPages(root = '.', output = 'dist') {
     await rm(join(target, dir), {recursive:true, force:true});
     await cp(join(root, 'site', dir), join(target, dir), {recursive:true});
   }
+  await buildKarutaResults(target);
   // Bundle locally so no third-party scripts or CDN requests run in the credential page.
   await build({
     entryPoints:[join(import.meta.dirname,'../examples/mdoc-lab/client.js')], bundle:true, format:'esm', platform:'browser',

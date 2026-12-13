@@ -1,3 +1,4 @@
+import {gameResult} from '../site/games/oauth-karuta/game.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, cp, readFile, writeFile, readdir, rm} from 'node:fs/promises';
@@ -58,6 +59,27 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(link => link[1]),
       ['#catalog', '#updates', './samples/', './games/']);
     assert.match(home, /<footer[^>]*>[\s\S]*?href="https:\/\/github.com\/terara-a\/Terastack"/);
+    const images = new Set<string>();
+    for (let score = 0; score <= 10; score++) {
+      const url = gameUrl + 'result/' + score + '/';
+      const shared = new URL(gameResult(score, 10, score, false).shareUrl);
+      assert.equal(shared.searchParams.get('url'), url);
+      const dir = `${root}/dist/games/oauth-karuta/result/${score}`;
+      const page = await readFile(join(dir, 'index.html'), 'utf8');
+      assert.ok(page.includes(`<meta property="og:url" content="${url}">`));
+      assert.ok(page.includes(`<meta property="og:image" content="${url}og.png">`));
+      assert.ok(page.includes(`<meta name="twitter:image" content="${url}og.png">`));
+      assert.ok(page.includes(`${score} / 10 問正解（正答率 ${score * 10}%）`));
+      assert.ok(page.includes('<a href="../../">'));
+      const image = await readFile(join(dir, 'og.png'));
+      assert.equal(image.readUInt32BE(16), 1200);
+      assert.equal(image.readUInt32BE(20), 630);
+      images.add(image.toString('base64'));
+    }
+    assert.equal(images.size, 11);
+    for (const result of [gameResult(10, 10, 10, true), gameResult(3, 4, 2, false)]) {
+      assert.equal(new URL(result.shareUrl).searchParams.get('url'), gameUrl);
+    }
     assert.ok((await readFile(`${root}/dist/samples/pkce/index.html`,'utf8')).includes('認可コード'));
     assert.deepEqual((await readdir(`${root}/dist/samples/pkce`)).sort(),['client.js','code.html','code.js','index.html','protocol.js','sample.css']);
     for(const file of ['index.html','code.html','client.js','code.js','model.js','sample.css']) {
