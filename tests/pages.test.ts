@@ -36,6 +36,21 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     assert.ok(!first.includes('NEVER-PUBLISH'));
     const home = await readFile(`${root}/dist/index.html`, 'utf8');
     assert.match(await readFile(`${root}/dist/games/index.html`, 'utf8'), /href="\.\/oauth-karuta\/"/);
+    const game = await readFile(`${root}/dist/games/oauth-karuta/index.html`, 'utf8');
+    const meta = Object.fromEntries([...game.split('</head>')[0].matchAll(
+      /<meta (?:name|property)="([^"]+)" content="([^"]+)"/g
+    )].map(([, key, value]) => [key, value]));
+    const gameUrl = 'https://terara-a.github.io/Terastack/games/oauth-karuta/';
+    assert.equal(meta['og:url'], gameUrl);
+    assert.equal(meta['og:image'], gameUrl + 'og.png');
+    assert.equal(meta['twitter:card'], 'summary_large_image');
+    for (const field of ['title', 'description', 'image', 'image:alt']) {
+      assert.ok(meta['og:' + field]);
+      assert.equal(meta['twitter:' + field], meta['og:' + field]);
+    }
+    const png = await readFile(`${root}/dist/games/oauth-karuta/og.png`);
+    assert.equal(png.readUInt32BE(16), Number(meta['og:image:width']));
+    assert.equal(png.readUInt32BE(20), Number(meta['og:image:height']));
     for (const file of ['index.html','client.js','game.js','examples.js']) {
       assert.equal(await readFile(`${root}/dist/games/oauth-karuta/${file}`, 'utf8'), await readFile(`site/games/oauth-karuta/${file}`, 'utf8'));
     }
