@@ -1,13 +1,15 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {examples} from '../site/games/oauth-karuta/examples.js';
 import {catalog, draw, gameResult, numberMatches, train} from '../site/games/oauth-karuta/game.js';
 import {publicData} from '../scripts/build-pages.ts';
+import aliases from '../catalog/karuta-aliases.json' with {type:'json'};
 import state from '../catalog/state.json' with {type:'json'};
 import reviewed from '../catalog/reviewed.json' with {type:'json'};
 import candidates from '../catalog/candidates.json' with {type:'json'};
 
 const cards = catalog(publicData(state, [], reviewed, candidates).documents);
-const matches = train(cards);
+const matches = train(cards, aliases);
 
 test('only RFCs with OAuth in their title are drawn, in either direction, without repeats', () => {
   assert.deepEqual(catalog([
@@ -57,5 +59,14 @@ test('X intent shares only the current score and public game URL', () => {
       text: expected + '\n#Terastack',
       url: 'https://terara-a.github.io/Terastack/games/oauth-karuta/' + path
     });
+  }
+});
+
+test('published generated aliases identify only their intended active RFC', () => {
+  for (const card of cards) {
+    if (Object.hasOwn(examples, card.number)) continue;
+    for (const phrase of aliases[card.number] ?? []) {
+      assert.deepEqual(cards.filter(c => matches(phrase, c.number)).map(c => c.number), [card.number], phrase);
+    }
   }
 });

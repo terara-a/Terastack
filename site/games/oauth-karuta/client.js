@@ -7,9 +7,10 @@ async function init() {
   try {
     const response = await fetch('../../data.json');
     if (!response.ok) throw new Error('Catalog unavailable');
-    cards = catalog((await response.json()).documents);
+    const data = await response.json();
+    cards = catalog(data.documents);
     if (!cards.length) throw new Error('No OAuth RFCs');
-    matches = train(cards);
+    matches = train(cards, data.karutaAliases);
     $('loading').textContent = cards.length + ' 枚からランダムに ' + Math.min(cards.length, 10) + ' 問 ・ 時間制限なし';
     $('start').disabled = false;
   } catch {

@@ -24,3 +24,4 @@ jobs:
       - run: npm run test:digital-credentials
       - run: npm run test:mdoc-lab
       - run: npm run test:merge-catalog
+      - run: bash tests/merge-karuta-aliases.sh

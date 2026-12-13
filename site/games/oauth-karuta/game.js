@@ -15,7 +15,7 @@ export function draw(cards, random = Math.random) {
   return questions;
 }
 
-const normalize = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+export const normalize = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 export function numberMatches(answer, number) {
   return answer.normalize('NFKC').trim().replace(/^rfc\s*/i, '') === number;
@@ -32,7 +32,7 @@ function features(text) {
   return [...grams];
 }
 
-export function train(cards) {
+export function train(cards, aliases = {}) {
   const weights = new Map();
   const exact = new Map();
   const samples = [];
@@ -47,7 +47,7 @@ export function train(cards) {
   };
 
   cards.forEach(({number, title}, index) => {
-    for (const phrase of [title, ...(examples[number] ?? [])]) {
+    for (const phrase of [title, ...(examples[number] ?? aliases[number] ?? [])]) {
       exact.set(normalize(phrase), number);
       const grams = features(phrase);
       for (const g of grams) if (!weights.has(g)) weights.set(g, vector());

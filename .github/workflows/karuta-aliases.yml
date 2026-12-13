@@ -1,0 +1,70 @@
+name: Update OAuth karuta aliases
+on:
+  workflow_run:
+    workflows: [Daily standards discovery]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: karuta-aliases
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The discovery run's original head predates its catalog merge.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Generate missing aliases from published RFCs
+        id: aliases
+        run: |
+          node scripts/karuta-aliases.ts
+          if ! git diff --quiet -- catalog/karuta-aliases.json; then
+            git add -- catalog/karuta-aliases.json
+            echo "tree=$(git write-tree)" >> "$GITHUB_OUTPUT"
+            echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test answers and build Pages with the new data
+        if: steps.aliases.outputs.tree != ''
+        run: |
+          npm run test:pages
+          npm run build:pages
+      - uses: peter-evans/create-pull-request@v7
+        if: steps.aliases.outputs.tree != ''
+        id: aliases_pr
+        with:
+          base: main
+          branch: standards/karuta-aliases
+          title: 'OAuth RFC かるたの別名を追加'
+          commit-message: 'Add generated OAuth RFC karuta aliases'
+          body: 'RFCのタイトル・概要と用語辞書から生成した回答例です。検証済みの別名データのみを自動マージします。'
+          add-paths: catalog/karuta-aliases.json
+      - name: Merge only the tested bot PR and publish Pages
+        if: steps.aliases.outputs.tree != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.aliases_pr.outputs.pull-request-number }}
+          EXPECTED_BASE: ${{ steps.aliases.outputs.base }}
+          EXPECTED_TREE: ${{ steps.aliases.outputs.tree }}
+        run: bash scripts/merge-karuta-aliases.sh
+      - name: Report missing metadata or vocabulary for retry
+        if: steps.aliases.outputs.pending == 'true'
+        run: exit 1
