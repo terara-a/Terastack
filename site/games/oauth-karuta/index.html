@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>OAuth RFC かるた | Terastack</title>
+<link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../games.css"><script type="module" src="./client.js"></script>
+</head><body>
+<header class="wrap"><a class="brand" href="../../">T<span>Terastack</span></a>
+<nav aria-label="メイン"><a href="../../#catalog">仕様一覧</a><a href="../">ミニゲーム一覧</a></nav></header>
+<main class="wrap game">
+<p class="eyebrow">MINI GAMES　/　01</p><h1>OAuth RFC かるた</h1>
+<noscript>ゲームには JavaScript が必要です。</noscript>
+<section id="intro">
+<div class="deck" aria-hidden="true"><b>RFC<br>6749</b></div>
+<h2>札の相方を答えよう</h2>
+<p>タイトルが出たら RFC 番号を、番号が出たらタイトルを入力。<br>略称や日本語での説明も試せます。</p>
+<p id="loading" role="status">出題データを準備中…</p>
+<button id="start" disabled>ゲームを始める →</button>
+</section>
+<section id="round" hidden>
+<div class="score"><strong id="count"></strong><span id="score"></span><span id="streak"></span></div>
+<progress id="bar" aria-label="回答済み"></progress>
+<div class="card" id="card">
+<div class="front"><p class="eyebrow" id="kind"></p><h2 id="prompt"></h2></div>
+<div class="back" aria-live="polite" aria-hidden="true">
+<strong id="verdict"></strong><h2 id="number"></h2><div id="title" lang="en"></div>
+<a id="source" target="_blank" rel="noopener">RFC 原文 ↗</a></div>
+</div>
+<form id="form">
+<label id="label" for="answer"></label>
+<input id="answer" maxlength="240" autocomplete="off" spellcheck="false" required>
+<div class="actions"><button type="button" id="pass" class="secondary">パス</button><button>回答する →</button></div>
+</form>
+<div id="feedback" hidden><p id="given"></p><button id="next"></button></div>
+</section>
+<section id="result" hidden>
+<p class="eyebrow" id="summary"></p><h2 id="points"></h2><p id="record"></p>
+<div class="actions"><button id="review">間違えた札を復習</button><button class="secondary" id="again">もう一度遊ぶ</button></div>
+<h3 id="mistakes"></h3><ol id="list"></ol>
+</section>
+<p class="muted">タイトルの意味は端末内の埋め込みモデルで判定します。言い換えによっては誤判定することがあります。回答は外部に送信されません。</p>
+</main></body></html>
