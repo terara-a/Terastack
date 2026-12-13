@@ -1,13 +1,14 @@
 import {catalog, draw, gameResult, numberMatches, train} from './game.js';
 
 const $ = id => document.getElementById(id);
-let cards, matches, questions, history, streak, best, reviewing;
+let mnemonics, cards, matches, questions, history, streak, best, reviewing;
 
 async function init() {
   try {
     const response = await fetch('../../data.json');
     if (!response.ok) throw new Error('Catalog unavailable');
     const data = await response.json();
+    mnemonics = data.karutaMnemonics ?? {};
     cards = catalog(data.documents);
     if (!cards.length) throw new Error('No OAuth RFCs');
     matches = train(cards, data.karutaAliases);
@@ -79,6 +80,30 @@ function submit(answer) {
   $('next').focus();
 }
 
+function appendMnemonic(row, number) {
+  if (!mnemonics[number]) return;
+  const [reading, lead, rest] = mnemonics[number];
+  const hint = document.createElement('div');
+  hint.className = 'mnemonic';
+  const phrase = document.createElement('strong');
+  phrase.textContent = lead;
+  const pairs = document.createElement('div');
+  pairs.className = 'reading';
+  const sounds = reading.split('・');
+  // Five-digit RFCs start with a single sound for 10.
+  const first = number.length - sounds.length + 1;
+  const groups = [number.slice(0, first), ...number.slice(first)];
+  sounds.forEach((sound, i) => {
+    const pair = document.createElement('span');
+    const digit = document.createElement('b');
+    digit.textContent = groups[i];
+    pair.append(sound, digit);
+    pairs.append(pair);
+  });
+  hint.append(phrase, rest, pairs);
+  row.append(hint);
+}
+
 function finish() {
   $('round').hidden = true;
   $('result').hidden = false;
@@ -101,6 +126,7 @@ function finish() {
     link.rel = 'noopener';
     link.textContent = 'RFC ' + card.number + '　' + card.title + ' ↗';
     row.append(link, document.createElement('br'), 'あなたの回答　' + (answer || 'パス'));
+    appendMnemonic(row, card.number);
     $('list').append(row);
   }
   $(missed.length ? 'review' : 'again').focus();
