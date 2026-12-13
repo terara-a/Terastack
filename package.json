@@ -9,7 +9,7 @@
     "test": "node tests/core.test.ts",
     "collect": "node collector/run.ts",
     "build:pages": "node scripts/build-pages.ts",
-    "test:pages": "node --test tests/pages.test.ts tests/karuta.test.ts",
+    "test:pages": "node --test tests/pages.test.ts tests/karuta.test.ts tests/karuta-aliases.test.ts",
     "test:merge-catalog": "node tests/merge-catalog.test.ts",
     "test:pkce": "node tests/pkce.test.ts",
     "collect:openid": "python3 collector/openid.py",

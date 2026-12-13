@@ -82,6 +82,19 @@ limit: 64
 
 ブランチ保護は回避しません。保護ルールや権限がマージを拒否した場合は PR を残します。GitHub の予約型 auto-merge 設定や追加 PAT は不要です。`GITHUB_TOKEN` によるマージでは push ワークフローが起動しないため、Pages は明示的に起動します。
 
+### OAuth RFC かるたの別名
+
+**Update OAuth karuta aliases** は main の **Daily standards discovery** が成功した後に起動します。Actions から main を選んで手動実行することもできます。
+
+1. 最新の main の公開対象からゲームと同じ条件で札を抽出します。手書きの `site/games/oauth-karuta/examples.js` または自動生成の `catalog/karuta-aliases.json` に登録済みの番号は処理しません。対象がなければ PR は作りません。
+2. 未登録分だけ RFC Editor の JSON を取得し、タイトルや概要にある括弧内の略称、OAuth 部分を省いた英語名、日本語の回答例を生成します。略称の推測はせず、他の札と重複する語や一般的な語を除きます。日本語は `scripts/karuta-aliases.ts` の用語辞書を使った簡易表現で、未収録語は英語のまま残ることがあります。
+3. 回答判定テスト・Pages ビルド後、`standards/karuta-aliases` → `main` の bot PR を作成・更新します。変更が別名 JSON 1ファイルのみで、ベースと全ファイルの内容が検証時と一致するときだけ、検証した SHA で squash マージして Pages を再度起動します。権限とブランチ保護の扱いはカタログ更新と同じです。
+4. 取得失敗や用語不足で英語・日本語の両方を用意できない番号は保留し、他の成功分を反映してからジョブを失敗扱いにします。ログの RFC 番号を確認してください。次回も未登録分を再試行します。用語不足や誤判定は辞書を修正するか、手書きの回答例を登録してください。手書きの例を優先します。
+
+ローカルでは `npm ci --ignore-scripts` 後に `node scripts/karuta-aliases.ts` で生成し、`npm run test:pages`、`npm run build:pages`、`bash tests/merge-karuta-aliases.sh` で検証できます。最後のテストは bash と jq を使い、GitHub への通信やマージを行いません。
+
+### 確認結果の登録
+
 個別の確認結果は `catalog/reviewed.json` に版と理由を記録します。`confirmed` は確認済み、`excluded` は候補掲載の抑制です。似た文書の判定を自動学習するものではありません。ドラフトの確認結果は指定した版にだけ適用します。OpenIDは `openid:<文書名>` にURL・版・本文のSHA-256・理由・確認日時を記録します。本文や版が変わると、Pagesは確認済みを再確認待ちに戻します。[確認結果の登録手順と記入例](docs/reviews.md)を参照してください。
 
 詳細は [ローカル候補抽出](docs/local-semantic.md) を参照してください。
