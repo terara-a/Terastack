@@ -47,15 +47,15 @@ test('generic and unrelated answers earn no points', () => {
 });
 
 test('X intent shares only the current score and public game URL', () => {
-  for (const [result, expected] of [
-    [gameResult(8, 10, 4, false), 'OAuth RFC かるた\n8 / 10 問正解\n正答率 80%　最長連続正解 4 問'],
-    [gameResult(2, 3, 1, true), 'OAuth RFC かるた（復習）\n2 / 3 問正解\n正答率 67%　最長連続正解 1 問']
+  for (const [result, path, expected] of [
+    [gameResult(8, 10, 4, false), 'result/8/', 'OAuth RFC かるた\n8 / 10 問正解\n正答率 80%　最長連続正解 4 問'],
+    [gameResult(2, 3, 1, true), '', 'OAuth RFC かるた（復習）\n2 / 3 問正解\n正答率 67%　最長連続正解 1 問']
   ] as const) {
     const intent = new URL(result.shareUrl);
     assert.equal(intent.origin + intent.pathname, 'https://x.com/intent/tweet');
     assert.deepEqual(Object.fromEntries(intent.searchParams), {
       text: expected + '\n#Terastack',
-      url: 'https://terara-a.github.io/Terastack/games/oauth-karuta/'
+      url: 'https://terara-a.github.io/Terastack/games/oauth-karuta/' + path
     });
   }
 });
