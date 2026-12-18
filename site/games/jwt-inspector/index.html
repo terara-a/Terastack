@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>JWT鑑定士 ─ 灯ノ浦の十四日間 | Terastack</title>
-<meta name="description" content="港の審査官として、42人のJWT通行証を鑑定。毎朝変わる規則と、あなたの判断で国の行方が変わる14日間。">
+<meta name="description" content="港の審査官として、42人の通行証を鑑定。毎朝変わる規則と、あなたの判断で国の行方が変わる14日間。">
 <link rel="icon" href="./sign.svg">
 <link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="./style.css">
@@ -76,9 +76,9 @@
       </div>
     </div>
     <div class="pass">
-      <div class="passhead"><h3>通行証 <small>／ JWT</small></h3><div>現在 <b id="clock"></b></div></div>
+      <div class="passhead"><h3>通行証</h3><div>現在 <b id="clock"></b></div></div>
       <div id="tools">
-        <details id="raw" open><summary>受け取った JWT</summary><pre id="token"></pre></details>
+        <details id="raw" open><summary>提示された文字列</summary><pre id="token"></pre></details>
         <button id="decode">デコードする</button>
         <div id="decoded" hidden>
           <h3>ヘッダー / ペイロード</h3>

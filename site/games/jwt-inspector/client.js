@@ -6,6 +6,8 @@ import {ledger, issue, decode, verify} from './tokens.js';
 import {slip, passage, restoreItem, inspectPass, boardingReceipt} from './passage.js';
 
 let item = 'none';
+// Before this change Mio presented a valid JWT and offered the slip separately.
+let legacy = false;
 const key = 'terastack.jwt-inspector.v3';
 let token, checked;
 let skipped = [];
@@ -15,6 +17,7 @@ try {
   const previous = Array.isArray(saved) ? saved : saved?.choices;
   if (Array.isArray(previous) && previous.length <= total && previous.every(x => typeof x === 'boolean')) {
     choices = previous;
+    legacy = choices.length >= 11 && saved.legacy !== false;
     item = restoreItem(choices.length, saved.item);
     skipped = choices.map((_,i) => Array.isArray(saved.skipped) && saved.skipped[i] === true);
   }
@@ -24,7 +27,7 @@ try {
 
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify({choices, skipped, item}));
+    localStorage.setItem(key, JSON.stringify({choices, skipped, item, legacy}));
     $('warning').hidden = true;
   } catch {
     $('warning').hidden = false;
@@ -42,7 +45,12 @@ function updateScore() {
 }
 
 function decodedPass() {
-  const {header, payload} = decode(token);
+  const decoded = decode(token);
+  if (!decoded) {
+    $('verification').textContent = 'デコード失敗。JWT の区切りがありません。';
+    return;
+  }
+  const {header, payload} = decoded;
   $('json').textContent = [header,payload].map(obj => JSON.stringify(obj, null, 2)).join('\n');
   $('times').textContent = 'UTC 換算　nbf ' + clock(payload.nbf) + ' ／ exp ' + clock(payload.exp);
   $('raw').open = false;
@@ -122,7 +130,7 @@ async function present() {
   $('bag').open = false;
   $('unreadable').textContent = '';
   $('clock').textContent = clock(person.now);
-  const headline = newspaper(choices);
+  const headline = newspaper(choices, legacy);
   $('press').hidden = !headline;
   $('press').textContent = '灯ノ浦日報　' + headline;
   $('allow').disabled = $('deny').disabled = false;
@@ -150,8 +158,12 @@ function decide(allow) {
   if ($('actions').hidden || choices.length >= total) return;
   const person = visitor(choices);
   const answer = judge(person);
-  // Rejecting an unsupported algorithm before verification is correct.
-  const missedCheck = !checked && (allow || answer.field !== 'alg');
+  // A non-JWT document has no signature to verify.
+  const missedCheck = !person.opaque && !checked && (allow || answer.field !== 'alg');
+  if (person.opaque) {
+    item = allow ? 'held' : 'refused';
+    $('bag').hidden = !allow;
+  }
   skipped.push(missedCheck);
   choices.push(allow);
   save();
@@ -160,7 +172,8 @@ function decide(allow) {
   $('stamp').textContent = allow ? '通行許可' : '差し戻し';
   $('stamp').classList.toggle('red', !allow);
   $('result').textContent = answer.allow ? '規則上は有効' : '規則上は無効';
-  $('reason').textContent = answer.reason + (missedCheck ? ' 署名の確認が漏れています。' : '');
+  const handoff = person.opaque ? (allow ? ' ミオは紙片を窓口に残して船に乗った。' : ' ミオに紙片を返した。') : '';
+  $('reason').textContent = answer.reason + handoff + (missedCheck ? ' 署名の確認が漏れています。' : '');
   updateScore();
   $('next').textContent = choices.length === total ? '国の行方を見る →' : person.slot === 2 ? '翌朝へ →' : '次の旅客へ →';
   $('report').hidden = false;
@@ -170,13 +183,13 @@ function decide(allow) {
 
 function finish() {
   showSection('end');
-  const [title, text] = ending(choices, item);
+  const [title, text] = ending(choices, item, legacy);
   $('terminal').hidden = item !== 'used';
   $('terminal').open = false;
   $('receipt').textContent = item === 'used' ? JSON.stringify(boardingReceipt, null, 2) : '';
   $('ending').textContent = title;
   $('epilogue').textContent = text;
-  const log = records(choices);
+  const log = records(choices, legacy);
   const aligned = log.filter(entry => entry.granted === entry.allow).length;
   $('stats').textContent = '規則に沿った判断 ' + aligned + ' / ' + total + ' 件　署名確認漏れ ' + skipped.filter(Boolean).length + ' 件';
   $('log-title').textContent = '通行記録を見る';
@@ -193,6 +206,7 @@ function finish() {
 }
 
 function reset() {
+  legacy = false;
   item = 'none';
   choices = [];
   skipped = [];

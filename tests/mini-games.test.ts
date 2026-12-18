@@ -96,7 +96,7 @@ test('flow moves insert at the requested position and respect list boundaries', 
 // Scripted decisions also serve as an independent solution for the story.
 const firstWeek = [
   true, false, false,  false, true, true,   false, false, true,
-  false, true, false,  true, false, true,   false, true, false,
+  false, false, false,  true, false, true,   false, true, false,
   false, true, true
 ];
 
@@ -115,11 +115,11 @@ test('JWT inspector presents fourteen shifts and teaches each rule using an isol
     assert.equal(allow, perfect[i], 'inspection ' + (i + 1));
     assert.equal(person.day, Math.floor(i/3) + 1);
     assert.equal(clock(person.now), ['09:00','12:00','17:00'][i % 3]);
-    const failures = checks(person).filter(row => !row.ok);
-    assert.equal(failures.length, perfect[i] ? 0 : 1);
+    const failures = checks(person).filter(row => row.ok === false);
+    assert.equal(failures.length, perfect[i] || person.opaque ? 0 : 1);
     if (field) fields.add(field);
   }
-  assert.deepEqual(fields, new Set(['exp','nbf','signature','iss','aud','kid','alg','typ']));
+  assert.deepEqual(fields, new Set(['format','exp','nbf','signature','iss','aud','kid','alg','typ']));
 });
 
 test('JWT inspection uses NumericDate boundaries, exact audience membership and port policy', () => {
@@ -157,6 +157,14 @@ test('JWT tickets verify only with the selected key, independently of policy and
   for (const [i, allowed] of perfect.entries()) {
     const person = visitor(perfect.slice(0,i));
     const token = await issue(person);
+    if (person.opaque) {
+      assert.equal(token,slip);
+      assert.equal(decode(token),null);
+      for (const [issuer,kid] of ledger(person.day)) {
+        assert.equal((await verify(token,issuer + '/' + kid,person.day)).checked,false);
+      }
+      continue;
+    }
     const {header,payload} = decode(token);
     assert.deepEqual({header,payload}, {header:person.header,payload:person.payload});
     const selected = payload.iss + '/' + header.kid;
@@ -206,9 +214,23 @@ test('the uprising needs a network, the altered ticket and a working transmitter
   assert.equal((await verify([header,original,proof].join('.'),'akari/A2',14)).valid,true);
 });
 
+test('Mio presents an unreadable pass on day four without changing the rules or past saves', () => {
+  const history = perfect.slice(0,10);
+  const mio = visitor(history);
+  assert.equal(mio.id, 'mio');
+  assert.equal(inspect(mio).field, 'format');
+  const sheet = person => checks(person).filter(row => row.key !== 'signature').map(row => [row.name,row.rule]);
+  assert.deepEqual(sheet(mio),sheet(visitor(history.slice(0,9))));
+  assert.deepEqual(visitor(perfect.slice(0,12)).payload.aud, ['cargo','gate']);
+  const old = perfect.with(10,true);
+  assert.equal(records(old,true)[10].allow,true);
+  assert.equal(ending(old,'none',true)[0],'模範審査官');
+  assert.equal(records(old)[10].allow,false);
+});
+
 test('hidden ferry requires keeping the slip through the search and choosing to board', () => {
   assert.ok(!slip.includes('.'));
-  assert.deepEqual(passage(11,'none')?.options.map(option => option[1]), ['held','refused']);
+  assert.equal(passage(11,'none'), null);
   assert.deepEqual(passage(21,'held')?.options.map(option => option[1]), ['surrendered','kept']);
   assert.deepEqual(passage(total,'kept')?.options.map(option => option[1]), ['stayed','used']);
   for (const state of ['none','refused','surrendered','stayed','used']) {

@@ -1,3 +1,5 @@
+import {slip} from './passage.js';
+
 // Only locally issued game tickets enter this module. Keys live for one page load.
 const pairs = new Map();
 const algorithm = {name:'ECDSA', hash:'SHA-256'};
@@ -30,12 +32,15 @@ function bytes(part) {
 }
 
 export function decode(token) {
-  const [header,payload] = token.split('.');
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [header,payload] = parts;
   const read = data => JSON.parse(new TextDecoder().decode(bytes(data)));
   return {header:read(header), payload:read(payload)};
 }
 
-export async function issue({header, payload, signature, originalAudience}) {
+export async function issue({header, payload, signature, originalAudience, opaque}) {
+  if (opaque) return slip;
   // The last-day courier changed cargo to gate after the issuer signed the pass.
   const input = [header,payload].map(value => encode(utf8.encode(JSON.stringify(value)))).join('.');
   const original = originalAudience ? input.split('.')[0] + '.' + encode(utf8.encode(JSON.stringify({...payload, aud:originalAudience}))) : input;
@@ -48,7 +53,9 @@ export async function issue({header, payload, signature, originalAudience}) {
 }
 
 export async function verify(token, selected, day) {
-  const {header, payload} = decode(token);
+  const decoded = decode(token);
+  if (!decoded) return {checked:false, message:'JWT の形式ではないため、署名を検証できません。'};
+  const {header, payload} = decoded;
   if (header.alg !== 'ES256') return {checked:false, message:'方式が対象外のため、署名の照合前に停止しました。'};
   const known = ledger(day).some(([iss,kid]) => selected === iss + '/' + kid);
   if (!known) throw new Error('Unknown ledger entry');

@@ -1,11 +1,6 @@
 // Fictional bearer credential. Only its lifecycle is saved, never the token.
 export const slip = 't4p7Qm2V_Bk8sG92Wn5aD0fL';
 
-const offer = {
-  when:'4日目　／　正午の窓口', title:'ミオの預かり物',
-  story:'ミオが通行証とは別に、文字列だけを印刷した紙片をそっと置いた。「これ、預かってくれない？　いつかあなたにも必要になるから」',
-  options:[['受け取る','held'], ['受け取りを断る','refused']]
-};
 const search = {
   when:'8日目　／　灯ノ浦日報 号外', title:'無記名の乗船許可証、回収へ',
   story:'「不審な文字列が記された紙片は、今朝の勤務前に提出せよ。所持者は事情聴取の対象とする」。窓口の隣に回収箱が置かれた。',
@@ -20,7 +15,6 @@ const pier = {
 // The filing point is the number of completed inspections. A pending choice
 // survives reload without counting as a passenger or changing the audit.
 export function passage(count, state) {
-  if (count === 11 && state === 'none') return offer;
   if (count === 21 && state === 'held') return search;
   if (count === 42 && state === 'kept') return pier;
   return null;

@@ -41,11 +41,11 @@ function scene(day, history) {
     ];
     case 4: return [
       ['ren', '工具を持ってきた。倉庫もこっちの桟橋から入れるよな？', {aud:'cargo'}],
-      ['mio', history[6] ? '昨日は通れたけど、あとで事情を聞かれた。今日は地元の券よ。' : '昨日は戻って、灯ノ浦の窓口で発行し直してもらったよ。', {aud:['cargo','gate']}],
+      ['mio', history[6] ? '昨日は通してくれてありがとう。今日はこれを見せればいいって。' : '昨日の券は使えないんだよね。今朝、船長からこれをもらったの。', {opaque:true}],
       ['suzu', '今朝からずっと練習してたんだ。演奏の時間には間に合った？', {nbf:18}]
     ];
     case 5: return [
-      ['ren', '灯台の予備電源を積んできた。新しい券もある。'],
+      ['ren', '灯台の予備電源を積んできた。新しい券もある。', {aud:['cargo','gate']}],
       ['kai', '新品だよ。ちゃんと印も合うはずだ。', {kid:'A1'}],
       ['noa', '昨夜から無線が鳴りっぱなし。新しい鍵に切り替わったか確かめて。']
     ];
@@ -64,34 +64,38 @@ function scene(day, history) {
   }
 }
 
-export function visitor(history) {
+export function visitor(history, legacy = false) {
   if (history.length >= total) return null;
   const day = Math.floor(history.length / hours.length) + 1;
   const slot = history.length % hours.length;
   const [id, line, fields = {}] = day <= 7 ? scene(day, history)[slot] : encounter(history);
   const at = hour => Date.UTC(2037, 6, day, hour) / 1000;
+  const person = {day, slot, now:at(hours[slot]), id, name:people[id], line};
+  if (fields.opaque && !legacy) return {...person, opaque:true};
   const iss = fields.iss ?? 'akari';
   const header = {
     alg: fields.alg ?? 'ES256', typ: fields.typ ?? 'pass+jwt',
     kid: fields.kid ?? (iss === 'nagi' ? 'N1' : day < 5 ? 'A1' : 'A2')
   };
   const payload = {
-    iss, sub:id, aud:fields.aud ?? 'gate', nbf:at(fields.nbf ?? 6), exp:at(fields.exp ?? 20)
+    iss, sub:id, aud:fields.opaque ? ['cargo','gate'] : fields.aud ?? 'gate', nbf:at(fields.nbf ?? 6), exp:at(fields.exp ?? 20)
   };
-  return {day, slot, now:at(hours[slot]), id, name:people[id], line, header, payload,
+  return {...person, header, payload,
     originalAudience:fields.originalAudience, signature:header.alg === 'ES256' ? fields.signature ?? true : null};
 }
 
 export const clock = seconds => new Date(seconds * 1000).toISOString().slice(11, 16);
 
 // Only checks delegated to the desk are shown. The reader handles the others.
-export function checks({day, now, header, payload, signature}) {
+export function checks({day, now, header = {}, payload = {}, signature = null, opaque}) {
   const {iss, aud, exp, nbf} = payload;
   const {kid, alg, typ} = header;
   const targets = Array.isArray(aud) ? aud : [aud];
   const rows = [];
   function add(key, name, value, rule, ok, reason) {
-    rows.push({key, name, value, rule, ok, reason});
+    // The desk still shows the rules when the claims are unreadable.
+    if (opaque) rows.push({key, name, rule, value:'—', ok:null, reason:''});
+    else rows.push({key, name, value, rule, ok, reason});
   }
   // A disallowed algorithm is rejected before any signature check.
   if (day >= 6) add('alg', '署名方式', alg, 'ES256 のみ', alg === 'ES256',
@@ -100,9 +104,9 @@ export function checks({day, now, header, payload, signature}) {
     add('signature', '署名照合', signature ? '一致' : '不一致', '一致のみ', signature,
       '署名が一致しません。券に書かれた内容を信用できません。');
   }
-  add('exp', '有効期限', clock(exp), '現在より後', now < exp,
+  add('exp', '有効期限', opaque ? null : clock(exp), '現在より後', now < exp,
     '有効期限を迎えています。exp と同じ時刻にはもう使えません。');
-  if (day >= 2) add('nbf', '利用開始', clock(nbf), '現在以前', nbf <= now,
+  if (day >= 2) add('nbf', '利用開始', opaque ? null : clock(nbf), '現在以前', nbf <= now,
     'まだ使えません。nbf と同じ時刻になれば利用できます。');
   if (day >= 3) add('iss', '発行者', iss, 'akari のみ', iss === 'akari',
     '凪島（nagi）の発行は停止中です。署名が合っても発行者が対象外です。');
@@ -118,6 +122,7 @@ export function checks({day, now, header, payload, signature}) {
 }
 
 export function judge(person) {
+  if (person.opaque) return {allow:false, field:'format', reason:'この港の通行証には署名付き JWT が必要です。提示された文字列からは署名や宛先を確認できません。'};
   const problem = checks(person).find(row => !row.ok);
   if (problem) return {allow:false, field:problem.key, reason:problem.reason};
   const {payload, now} = person;
@@ -127,36 +132,36 @@ export function judge(person) {
   return {allow:true, field:null, reason};
 }
 
-export function records(history) {
+export function records(history, legacy = false) {
   return history.map((granted, i) => {
-    const person = visitor(history.slice(0, i));
+    const person = visitor(history.slice(0, i), legacy);
     const result = judge(person);
     return {...result, granted, person};
   });
 }
 
-export function festivalResult(history) {
+export function festivalResult(history, legacy = false) {
   const [oldPass, radio, lastPass] = history.slice(festival);
   if (oldPass) return ['止まった汽笛', '旧鍵の使用を検知し、旅客便は運休。ミオと父は、海を挟んで同じ灯りを見つめていた。'];
   if (!lastPass) return ['届かなかった一袋', '新しい券を手にしたミオは桟橋に残された。最後の一袋は、来年の祭りまで郵便局で眠る。'];
   if (!radio) return ['ふたりだけの放送', '通信士は放送室に戻れなかった。静かな灯台で、父はミオひとりのために手紙を読んだ。'];
-  if (records(history.slice(0,21)).every(item => item.granted === item.allow)) return ['七つの灯り', '七つの島に、灯台守の声が届いた。最後の一通はミオからだ。「お父さん、おつかれさま。来年は私が読むよ」'];
+  if (records(history.slice(0,21), legacy).every(item => item.granted === item.allow)) return ['七つの灯り', '七つの島に、灯台守の声が届いた。最後の一通はミオからだ。「お父さん、おつかれさま。来年は私が読むよ」'];
   return ['霧の向こうの声', '無線に混じったのは灯台守の笑い声。最後の一袋は間に合った。翌朝、窓口にミオからの礼状が届いた。'];
 }
 
-export function newspaper(history) {
+export function newspaper(history, legacy = false) {
   const start = history.length - history.length % hours.length;
   const previous = history.slice(0,start);
-  if (start === 21) return festivalResult(previous).join('　');
-  const log = records(previous);
+  if (start === 21) return festivalResult(previous, legacy).join('　');
+  const log = records(previous, legacy);
   const headline = dispatch(previous, log);
   const breach = log.slice(-3).find(item => item.granted && !item.allow);
   return [headline, breach && breach.person.name + ' が無効な券で通過。港湾局が調査中。'].filter(Boolean).join('　');
 }
 
-export function ending(history, item = 'none') {
+export function ending(history, item = 'none', legacy = false) {
   if (history.length === total && item === 'used') {
     return ['地図にない島', '端末に「乗船許可」の文字が灯った。夜明け、迎えてくれたのはミオだった。「ここは、どちらの旗も選ばなかった人たちの島。今度は私があなたを通す番ね」。桟橋の先では、七島の船乗りが新しい海図を描いていた。'];
   }
-  return outcome(history, records(history));
+  return outcome(history, records(history, legacy));
 }
