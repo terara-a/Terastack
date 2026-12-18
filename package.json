@@ -18,9 +18,14 @@
     "test:ephemeral-workplace": "node tests/ephemeral-workplace.test.ts",
     "test:web-nfc": "node tests/web-nfc.test.ts",
     "test:digital-credentials": "node tests/digital-credentials.test.ts",
-    "test:mdoc-lab": "node tests/mdoc-lab.test.ts"
+    "test:mdoc-lab": "node tests/mdoc-lab.test.ts",
+    "sync:android": "node scripts/build-nfc.ts && cap sync android",
+    "build:android": "npm run sync:android && cd android && ./gradlew :app:assembleDebug",
+    "test:android": "node tests/nfc-android.test.ts"
   },
   "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
     "@peculiar/x509": "3.1.0",
     "cborg": "7.0.0",
     "esbuild": "0.28.2",
@@ -28,6 +33,7 @@
     "reflect-metadata": "0.2.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.7.1",
     "@expo-google-fonts/noto-sans-jp": "0.4.4",
     "@resvg/resvg-js": "2.6.2"
   }

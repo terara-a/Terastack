@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.teraraa.terastack.nfc",
+  "appName": "Terastack NFC",
+  "webDir": ".cache/nfc-app",
+  "loggingBehavior": "none",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
