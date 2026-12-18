@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>JWT鑑定士 ─ 灯ノ浦の七日間 | Terastack</title>
+<meta name="description" content="港の審査官として、21人のJWT通行証を鑑定。毎朝変わる規則と、あなたの判断で手紙の行方が変わる7日間。">
+<link rel="icon" href="./sign.svg">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./client.js"></script>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="../../">T<span>Terastack</span></a>
+<nav aria-label="メイン"><a href="../">← ミニゲーム一覧</a></nav></header>
+<main class="wrap">
+<div id="port">
+  <div class="title">
+    <span class="eyebrow">MINI GAMES　/　05</span>
+    <h1>JWT鑑定士</h1>
+    <p>灯ノ浦の七日間</p>
+  </div>
+</div>
+<noscript>ゲームには JavaScript が必要です。</noscript>
+<section id="intro" class="paper">
+  <div>
+    <p class="kicker">灯ノ浦港　旅客審査室</p>
+    <h2>この港を、任せます。</h2>
+    <p>年に一度の灯送りまで、あと七日。島々から手紙を積んだ船がやってくる。</p>
+    <p>旅客の通行証（JWT）を規則と照合し、すべて満たせば「通す」、ひとつでも違えば「差し戻す」。あなたの判断が、最後の手紙の行方を決める。</p>
+  </div>
+  <div class="start">
+    <p id="resume">全7日・21人　時間制限なし</p>
+    <button id="start" disabled>勤務を始める →</button>
+    <p id="save-info">1人ごとにこのブラウザに自動保存</p>
+    <button id="reset" class="link" hidden>最初から始める</button>
+  </div>
+</section>
+<p id="warning" role="status" hidden>進行状況を保存できません。このまま遊べますが、ページを閉じると今回の続きから再開できません。</p>
+<section id="desk" hidden>
+  <div id="shift" tabindex="-1">
+    <h2><span id="day"></span> <span id="headline"></span></h2>
+    <div class="progress"><span id="position"></span><span id="score"></span></div>
+  </div>
+  <div class="counter">
+    <div class="left">
+      <div class="notice">
+        <h3>港湾局からの通達</h3>
+        <p id="news"></p>
+      </div>
+      <div class="window">
+        <svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><use id="face"/></svg>
+        <div>
+          <h3 id="name"></h3>
+          <p id="quote"></p>
+        </div>
+      </div>
+      <p class="hint">表の規則をすべて満たせば通します。<br>時刻はすべて当日。誤差は考慮しません。</p>
+    </div>
+    <div class="pass">
+      <div class="passhead"><h3>通行証 <small>／ JWT</small></h3><div>現在 <b id="clock"></b></div></div>
+      <table>
+        <thead><tr><th scope="col">審査項目</th><th scope="col">提示内容</th><th scope="col">港の規則</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <details id="raw"><summary>JWT のヘッダーとペイロードを見る</summary>
+        <p>時刻の数値は Unix 秒です。表では UTC の時刻に変換しています。</p>
+        <pre id="json"></pre>
+      </details>
+      <div id="actions">
+        <button id="deny">差し戻す</button>
+        <button id="allow">通す</button>
+      </div>
+      <div id="report" hidden>
+        <div class="ruling"><b id="stamp"></b><h3 id="result" tabindex="-1" aria-describedby="reason"></h3></div>
+        <p id="reason"></p>
+        <button id="next"></button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="paper" id="end" hidden>
+  <p class="kicker">灯送りの夜　／　勤務終了</p>
+  <h2 id="ending" tabindex="-1" aria-describedby="epilogue"></h2>
+  <p id="epilogue"></p>
+  <p id="stats"></p>
+  <details id="journal">
+    <summary id="log-title"></summary>
+    <ol id="log"></ol>
+  </details>
+  <button id="again">もう一度、初日から →</button>
+</section>
+<div class="foot"><p>架空の港の規則を使う学習ゲームです。署名の照合結果は模擬で、表にない項目は検査済みです。</p>
+<a href="https://www.rfc-editor.org/rfc/rfc7519#section-4.1" target="_blank" rel="noopener">JWT の仕様（RFC 7519）↗</a></div>
+</main>
+</body>
+</html>

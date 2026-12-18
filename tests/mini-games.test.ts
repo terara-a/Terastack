@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {checks, clock, days, ending, judge as inspect, records, total, visitor} from '../site/games/jwt-inspector/game.js';
 import {judge, shift} from '../site/games/kushinama/game.js';
 import {level, createDealer} from '../site/games/high-low/game.js';
 import {actors, levels, scramble, firstError, move} from '../site/games/flow/levels.js';
@@ -88,4 +89,59 @@ test('flow moves insert at the requested position and respect list boundaries', 
   move(order, 2, 3);
   move(order, 0, -1);
   assert.deepEqual(order, ['B','C','A']);
+});
+
+// Scripted decisions also serve as an independent solution for the story.
+const perfect = [
+  true, false, false,  false, true, true,   false, false, true,
+  false, true, false,  true, false, true,   false, true, false,
+  false, true, true
+];
+
+test('JWT inspector presents seven shifts and teaches each rule using an isolated violation', () => {
+  assert.equal(days.length, 7);
+  assert.equal(total, 21);
+  const log = records(perfect);
+  assert.equal(visitor(perfect), null);
+  const fields = new Set();
+  for (const [i, {person,correct,field}] of log.entries()) {
+    assert.ok(correct, 'inspection ' + (i + 1));
+    assert.equal(person.day, Math.floor(i/3) + 1);
+    assert.equal(clock(person.now), ['09:00','12:00','17:00'][i % 3]);
+    const failures = checks(person).filter(row => !row.ok);
+    assert.equal(failures.length, perfect[i] ? 0 : 1);
+    if (field) fields.add(field);
+  }
+  assert.deepEqual(fields, new Set(['exp','nbf','signature','iss','aud','kid','alg','typ']));
+});
+
+test('JWT inspection uses NumericDate boundaries, exact audience membership and port policy', () => {
+  const person = visitor(perfect.slice(0,19));
+  const withClaims = (claims:object) => inspect({...person, payload:{...person.payload, ...claims}});
+  assert.equal(withClaims({exp:person.now}).field, 'exp');
+  assert.ok(withClaims({exp:person.now + 1, nbf:person.now}).allow);
+  assert.equal(withClaims({nbf:person.now + 1}).field, 'nbf');
+  assert.ok(withClaims({aud:['radio','gate']}).allow);
+  for (const aud of ['gatehouse', 'Gate', ['cargo','gate-2']]) assert.equal(withClaims({aud}).field, 'aud');
+  const old = visitor(perfect.slice(0,18));
+  assert.equal(old.signature, true);
+  assert.equal(inspect(old).field, 'kid');
+  const unsupported = visitor(perfect.slice(0,17));
+  assert.equal(unsupported.signature, null);
+  assert.equal(inspect(unsupported).field, 'alg');
+});
+
+test('JWT choices change dialogue, the last visitor, the review record and five reachable endings', () => {
+  const change = (i:number) => perfect.with(i, !perfect[i]);
+  for (const [decision, scene] of [[0,4],[6,10],[12,16],[18,19]]) {
+    assert.notEqual(visitor(perfect.slice(0,scene)).line, visitor(change(decision).slice(0,scene)).line);
+  }
+  assert.equal(visitor(perfect.slice(0,20)).id, 'mio');
+  const stopped = change(18).with(20, false);
+  assert.equal(visitor(stopped.slice(0,20)).id, 'gen');
+  const last = records(stopped).at(-1);
+  assert.equal(last.field, 'aud');
+  assert.ok(last.correct);
+  assert.deepEqual([perfect, change(0), stopped, change(19), change(20)].map(play => ending(play)[0]),
+    ['七つの灯り','霧の向こうの声','止まった汽笛','ふたりだけの放送','届かなかった一袋']);
 });
