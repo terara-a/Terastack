@@ -57,21 +57,23 @@ button:active:not(:disabled) {transform: translateY(2px); box-shadow:none}
 .window svg {flex: none; width: 30%; max-width:104px; border-radius: 5px; background:linear-gradient(#558392,#9dbaae); border:2px solid #a5c1bb}
 .window h3 {font-size:16px; color:var(--amber); margin-bottom:6px}
 .window p {font-size:16px}
-.hint {font-size:13px; color:#c5d9de; margin:14px 4px}
 .pass {padding: 0 20px 20px; background:var(--paper); color:var(--ink); border-radius:8px; box-shadow:0 4px #14293c}
 .passhead {border-bottom: 2px dashed #ad9f84; padding:12px 0; font-weight: bold}
 .passhead h3 {font-size:20px}
 .passhead b {font: bold 22px ui-monospace,monospace; color:var(--rust)}
-table {table-layout:fixed; line-height: 1.5}
-thead {color:#6c614c; font-size:12px}
-th,td {padding:7px 4px; white-space: normal; border-color:#d9cdb4; font-size:14px}
-thead th {font-size:12px}
-th:first-child {width:37%}
-tbody th {font-size:13px}
-td:first-of-type {font: bold 15px/1.45 ui-monospace,monospace; color: #1a475e}
-code {font-size:13px; margin-left:6px; color:#784e39}
-.flagged {background:#ffdebf}
-.flagged td:first-of-type {color:var(--rust); text-decoration:underline}
+.rules {margin-top:14px; padding:12px 16px; background:#152f41; border-radius:8px; font-size:14px}
+.rules p {font-size:12px; color:#c5d9de}
+#rows {display:grid; grid-template-columns:1fr 1fr; margin:6px 0}
+#rows dt, #rows dd {margin:0; padding:4px; border-top:1px solid #ffffff20}
+#rows dt {color:var(--amber)}
+#token {max-height:8em; overflow:auto; word-break:break-all}
+#decoded, #verification, #press {margin-block:10px; font-size:14px}
+#press {border-top:1px dashed; padding-top:8px}
+#tools label {margin-top:14px; font-weight:bold}
+#key {font-size:16px; margin-bottom:10px}
+#tools button {font-size:15px; padding:8px}
+#verification {font-weight:bold; padding:8px; background:#f5e8c8}
+#error {color:var(--rust)}
 details {margin:10px 0 14px; font-size:14px}
 summary {cursor:pointer; font-weight:bold; padding:5px 0}
 pre {padding:14px; background:#183148; border-radius:6px; color:#ffedc5; white-space:pre-wrap; margin:6px 0; font-size:13px}
@@ -98,7 +100,6 @@ pre {padding:14px; background:#183148; border-radius:6px; color:#ffedc5; white-s
   #port::after {background:linear-gradient(90deg,#0b1c34e6, #11274488 38%, transparent 78%)}
   .start {margin-top:6px}
   #desk {padding:0 12px 16px}
-  .hint {display:none}
   .notice, .window {padding:12px; font-size:14px}
   .window {margin-top:10px; gap:12px}
   .window svg {width:72px}
@@ -124,11 +125,6 @@ pre {padding:14px; background:#183148; border-radius:6px; color:#ffedc5; white-s
   .paper p {font-size:14px}
   #shift h2 {width:100%}
   .progress {font-size:13px; justify-content:space-between; width:100%}
-  tbody th, td, code {font-size:12px}
-  th, td {padding:5px 2px}
-  td:first-of-type {font-size:13px}
-  th:first-child {width:34%}
-  code {display:block; margin:0; line-height:1.1}
   details {font-size:13px}
   button {font-size:16px; padding:10px 6px}
   .foot {font-size:12px}

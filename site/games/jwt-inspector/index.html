@@ -28,7 +28,7 @@
     <p class="kicker">灯ノ浦港　旅客審査室</p>
     <h2>この港を、任せます。</h2>
     <p>年に一度の灯送りまで、あと七日。島々から手紙を積んだ船がやってくる。</p>
-    <p>旅客の通行証（JWT）を規則と照合し、すべて満たせば「通す」、ひとつでも違えば「差し戻す」。あなたの判断が、最後の手紙の行方を決める。</p>
+    <p>JWT をデコードし、発行者（iss）と鍵の識別子（kid）で公開鍵を選んで署名を検証。港の規則をすべて満たせば「通す」、ひとつでも違えば「差し戻す」。正解で1点。署名の確認を省くと1点減点。許可されていない署名方式は検証せずに差し戻そう。</p>
   </div>
   <div class="start">
     <p id="resume">全7日・21人　時間制限なし</p>
@@ -47,7 +47,7 @@
     <div class="left">
       <div class="notice">
         <h3>港湾局からの通達</h3>
-        <p id="news"></p>
+        <p id="news"></p><p id="press" hidden></p>
       </div>
       <div class="window">
         <svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><use id="face"/></svg>
@@ -56,18 +56,28 @@
           <p id="quote"></p>
         </div>
       </div>
-      <p class="hint">表の規則をすべて満たせば通します。<br>時刻はすべて当日。誤差は考慮しません。</p>
+      <div class="rules">
+        <h3>港の審査規則</h3>
+        <dl id="rows"></dl>
+        <p>すべて当日の UTC。時刻の誤差は考慮しません。</p>
+      </div>
     </div>
     <div class="pass">
       <div class="passhead"><h3>通行証 <small>／ JWT</small></h3><div>現在 <b id="clock"></b></div></div>
-      <table>
-        <thead><tr><th scope="col">審査項目</th><th scope="col">提示内容</th><th scope="col">港の規則</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <details id="raw"><summary>JWT のヘッダーとペイロードを見る</summary>
-        <p>時刻の数値は Unix 秒です。表では UTC の時刻に変換しています。</p>
-        <pre id="json"></pre>
-      </details>
+      <div id="tools">
+        <details id="raw" open><summary>受け取った JWT</summary><pre id="token"></pre></details>
+        <button id="decode">デコードする</button>
+        <div id="decoded" hidden>
+          <h3>ヘッダー / ペイロード</h3>
+          <pre id="json"></pre>
+          <p id="times"></p>
+        </div>
+        <label for="key">公開鍵台帳　発行者 / kid / 状態</label>
+        <select id="key"></select>
+        <button id="verify" disabled>署名を検証する</button>
+        <p id="verification" role="status"></p>
+      </div>
+      <p id="error" role="alert" hidden>通行証を処理できませんでした。HTTPS 対応のブラウザで開き直してください。</p>
       <div id="actions">
         <button id="deny">差し戻す</button>
         <button id="allow">通す</button>
@@ -91,7 +101,7 @@
   </details>
   <button id="again">もう一度、初日から →</button>
 </section>
-<div class="foot"><p>架空の港の規則を使う学習ゲームです。署名の照合結果は模擬で、表にない項目は検査済みです。</p>
+<div class="foot"><p>架空の港の規則を使う学習ゲームです。ブラウザ内で教材用の鍵と JWT を生成します。外部への送信はありません。</p>
 <a href="https://www.rfc-editor.org/rfc/rfc7519#section-4.1" target="_blank" rel="noopener">JWT の仕様（RFC 7519）↗</a></div>
 </main>
 </body>
