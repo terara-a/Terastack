@@ -91,6 +91,8 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     for(const file of ['index.html','code.html','client.js','code.js','ndef.js','scanner.js','sample.css']) {
       assert.equal(await readFile(`${root}/dist/samples/web-nfc/${file}`,'utf8'), await readFile(`site/samples/web-nfc/${file}`,'utf8'));
     }
+    const nfcPage = await readFile(`${root}/dist/samples/web-nfc/index.html`,'utf8');
+    assert.ok(nfcPage.includes('href="https://terara-a.github.io/Terastack/samples/web-nfc/Terastack-NFC-debug.zip" download'));
     assert.ok((await readFile(`${root}/dist/samples/index.html`,'utf8')).includes('./web-nfc/'));
     for(const file of ['index.html','code.html','client.js','code.js','presentation.js','google-wallet.js','sample.css']) {
       assert.equal(await readFile(`${root}/dist/samples/digital-credentials/${file}`,'utf8'),await readFile(`site/samples/digital-credentials/${file}`,'utf8'));

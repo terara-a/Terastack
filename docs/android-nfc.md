@@ -4,6 +4,10 @@ Android の NFC Reader Mode を使って、端末で認識したテストタグ�
 
 ## APKを試す
 
+[Web NFCページのAndroid版ダウンロード](https://terara-a.github.io/Terastack/samples/web-nfc/#android)から、GitHubにログインせずにZIPを取得できます。展開後は手順3に進んでください。Pagesの公開時に同じコミットからAPKをビルドし、署名とチェックサムを検証してZIPにまとめます。
+
+PRのビルドを試す場合は次の手順で取得できます。
+
 1. GitHubにログインし、[Android NFC APK のワークフロー](https://github.com/terara-a/Terastack/actions/workflows/android-nfc.yml)で対象のコミットを確認します。PRの場合は「Checks」から該当する実行を開けます。
 2. 成功した実行の「Artifacts」から `Terastack-NFC-debug` をダウンロードし、ZIPを展開します。APKと照合用の `SHA256SUMS` が含まれます。成果物の保管期間は14日です。
 3. 信頼できるビルドの `Terastack-NFC-debug.apk` をテスト用Android端末にインストールします。組織の端末管理ポリシーに従ってください。デバッグ署名はビルド環境ごとに変わる場合があります。別の署名で作成された同名アプリへの上書きはできません。
