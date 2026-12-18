@@ -38,7 +38,15 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     assert.deepEqual(JSON.parse(first).karutaAliases, {12345:["RTR","リフレッシュトークンローテーション"]});
     assert.ok(!first.includes('NEVER-PUBLISH'));
     const home = await readFile(`${root}/dist/index.html`, 'utf8');
-    assert.match(await readFile(`${root}/dist/games/index.html`, 'utf8'), /href="\.\/oauth-karuta\/"/);
+    const menu = await readFile(`${root}/dist/games/index.html`, 'utf8');
+    for (const slug of ['oauth-karuta', 'kushinama', 'high-low', 'flow']) {
+      assert.ok(menu.includes(`href="./${slug}/"`));
+      const files = await readdir(`${root}/dist/games/${slug}`);
+      for (const file of ['index.html', 'client.js']) assert.ok(files.includes(file));
+    }
+    for (const file of ['shared.js', 'arcade.css', 'flow/levels.js', 'high-low/game.js', 'kushinama/game.js']) {
+      assert.equal(await readFile(`${root}/dist/games/${file}`, 'utf8'), await readFile(`site/games/${file}`, 'utf8'));
+    }
     const game = await readFile(`${root}/dist/games/oauth-karuta/index.html`, 'utf8');
     const meta = Object.fromEntries([...game.split('</head>')[0].matchAll(
       /<meta (?:name|property)="([^"]+)" content="([^"]+)"/g

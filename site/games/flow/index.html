@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>OAuth フロー工事現場 | Terastack</title>
+<meta name="description" content="バラバラの手順をつないで、認可コードフローからFAPIまで開通させよう。">
+<link rel="icon" href="./sign.svg"><link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../arcade.css"><link rel="stylesheet" href="./style.css">
+<script type="module" src="./client.js"></script>
+</head><body>
+<header class="wrap"><a class="brand" href="../../">T<span>Terastack</span></a>
+<nav aria-label="メイン"><a href="../">← ミニゲーム一覧</a></nav></header>
+<main class="wrap arcade">
+<div class="mast"><img src="./sign.svg" alt="" width="96" height="80">
+<div><p class="eyebrow">MINI GAMES　/　04</p><h1>OAuth フロー工事現場</h1></div></div>
+<noscript>ゲームには JavaScript が必要です。</noscript>
+<div class="worksite">
+  <div class="bar">
+    <label for="level">工事区間</label>
+    <select id="level"></select>
+    <span id="cleared"></span>
+  </div>
+  <p id="task"></p>
+</div>
+<div id="build">
+  <p class="directions">上から実行順に並べよう。ドラッグ、上下ボタン、または移動元と移動先を順にタップ。</p>
+  <ol id="steps"></ol>
+  <div class="toolbar">
+    <p id="tip" role="status"></p>
+    <div class="controls">
+      <button id="reset" class="outline">混ぜ直す</button>
+      <button id="check">完成！</button>
+    </div>
+  </div>
+</div>
+<div id="done" hidden>
+  <div class="notice" aria-live="polite">
+    <h2 id="success" tabindex="-1"></h2>
+    <p id="stats"></p>
+    <div class="controls"><button id="repeat" class="outline">もう一度</button><button id="next"></button></div>
+  </div>
+  <h2 class="sequence-title">完成したシーケンス図</h2>
+  <div id="sequence"></div>
+</div>
+<p class="muted">各面は正常系の一例です。注目する処理以外の検証や通信は一部省略しています。 <a id="spec" target="_blank" rel="noopener">この面の仕様 ↗</a></p>
+</main></body></html>

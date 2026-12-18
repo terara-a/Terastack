@@ -1,0 +1,31 @@
+.arcade {max-width: 856px; padding-block: 28px 72px; overflow-wrap: anywhere}
+.mast {display: flex; gap: 12px; align-items: center; margin-bottom: 18px}
+.mast h1 {font-size: clamp(22px,4.4vw,36px); margin: 0; text-wrap: balance}
+.mast p {margin: 0 0 3px}
+.arcade button {font-weight: 700; min-height: 46px; font-size: 16px; border-radius: 10px}
+.arcade button:active:not(:disabled) {transform: translateY(2px)}
+.arcade button:disabled {opacity: .5}
+.arcade h2 {font-size: clamp(19px,3.4vw,26px)}
+.panel {background: white; padding: clamp(14px,3vw,26px); border: 1px solid var(--border); border-radius: 16px}
+.bar, .controls {display: flex; align-items: center; flex-wrap: wrap; gap: 10px}
+.bar {justify-content: space-between; font-size: 14px; font-variant-numeric: tabular-nums}
+.controls {justify-content: center}
+.controls a {padding: 10px}
+.notice {margin-top: 16px; text-align: center; background: #e0efe6; border-radius: 12px; padding: 16px}
+.notice.bad {background: #ffebdb; color: #7c3211}
+.notice p {margin: 6px auto 14px; font-size: 15px}
+.notice h2 {margin: 0 0 6px}
+.arcade .outline {background: white; color: var(--accent)}
+.arcade .outline:hover:not(:disabled) {background: #e4efe7}
+.arcade .big {font-size: 38px; margin: 0; font-weight: 800}
+@media(max-width: 560px) {
+  .arcade {padding: 18px 12px 48px}
+  .mast {gap: 6px}
+  .mast img {width: 58px; height: auto}
+  .bar {font-size: 13px}
+  .arcade button {font-size: 14px; padding-inline: 10px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .notice:not([hidden]) {animation: appear .22s ease-out}
+  @keyframes appear {from {opacity: 0; transform: translateY(5px)}}
+}
