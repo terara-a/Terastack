@@ -1,0 +1,63 @@
+name: Android NFC APK
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'mobile/nfc/**'
+      - 'scripts/build-nfc.ts'
+      - 'capacitor.config.json'
+      - 'site/style.css'
+      - 'site/samples/pkce/sample.css'
+      - 'site/samples/web-nfc/**'
+      - 'tests/nfc-android.test.ts'
+      - 'package*.json'
+      - '.github/workflows/android-nfc.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'mobile/nfc/**'
+      - 'scripts/build-nfc.ts'
+      - 'capacitor.config.json'
+      - 'site/style.css'
+      - 'site/samples/pkce/sample.css'
+      - 'site/samples/web-nfc/**'
+      - 'package*.json'
+      - '.github/workflows/android-nfc.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
+      - run: npm ci --ignore-scripts
+      - run: npm run test:web-nfc
+      - run: npm run test:android
+      - run: npm run build:android
+      - run: ./gradlew :app:testDebugUnitTest :app:lintDebug
+        working-directory: android
+      - name: Verify debug APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Terastack-NFC-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Terastack-NFC-debug.apk
+          sha256sum Terastack-NFC-debug.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Terastack-NFC-debug
+          path: |
+            Terastack-NFC-debug.apk
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

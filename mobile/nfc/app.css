@@ -1,0 +1,27 @@
+@import '../../site/style.css';
+@import '../../site/samples/pkce/sample.css';
+@import '../../site/samples/web-nfc/sample.css';
+body{margin:0 auto;max-width:720px;padding:env(safe-area-inset-top) 18px calc(32px + env(safe-area-inset-bottom))}
+header,.row,.actions,#tech{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding:20px 2px;color:var(--accent)}
+header strong{font-size:21px}
+header span{font-size:11px;font-weight:700;letter-spacing:.14em}
+section,.panel{margin:20px 0;padding:20px;background:#fff;border:1px solid var(--border);border-radius:16px}
+h1{font-size:32px;margin:0}
+h2{font-size:21px;margin:0}
+.eyebrow{margin-bottom:6px}
+label,summary{font-weight:700}
+select,button{min-height:48px;font-size:16px;margin:0}
+select{margin-top:6px;max-width:100%;padding:8px}
+button.secondary:hover:not(:disabled){color:white}
+#hint,details,#support{font-size:14px}
+#start{flex:1}
+#status{margin-bottom:0;background:#e4efe7;border:0}
+#status[data-error=true]{background:#fff0e9}
+#tech{margin-top:16px}
+#tech span{background:#e4efe7;color:var(--accent);border-radius:8px;padding:4px 10px;font-size:14px}
+dt{font-size:13px;color:#52645c}
+dd{margin:0 0 10px;font:15px/1.6 ui-monospace,monospace}
+dd,pre,p,h3{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;max-height:280px;overflow:auto}
