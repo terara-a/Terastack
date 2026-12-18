@@ -39,12 +39,13 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     assert.ok(!first.includes('NEVER-PUBLISH'));
     const home = await readFile(`${root}/dist/index.html`, 'utf8');
     const menu = await readFile(`${root}/dist/games/index.html`, 'utf8');
-    for (const slug of ['oauth-karuta', 'kushinama', 'high-low', 'flow']) {
+    for (const slug of ['oauth-karuta', 'kushinama', 'high-low', 'flow', 'jwt-inspector']) {
       assert.ok(menu.includes(`href="./${slug}/"`));
       const files = await readdir(`${root}/dist/games/${slug}`);
       for (const file of ['index.html', 'client.js']) assert.ok(files.includes(file));
     }
-    for (const file of ['shared.js', 'arcade.css', 'flow/levels.js', 'high-low/game.js', 'kushinama/game.js']) {
+    for (const file of ['shared.js', 'arcade.css', 'flow/levels.js', 'high-low/game.js', 'kushinama/game.js',
+      'jwt-inspector/game.js', 'jwt-inspector/style.css', 'jwt-inspector/crew.svg', 'jwt-inspector/harbor.svg', 'jwt-inspector/sign.svg']) {
       assert.equal(await readFile(`${root}/dist/games/${file}`, 'utf8'), await readFile(`site/games/${file}`, 'utf8'));
     }
     const game = await readFile(`${root}/dist/games/oauth-karuta/index.html`, 'utf8');
