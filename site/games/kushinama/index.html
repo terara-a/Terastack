@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>認可居酒屋「くしなま」 | Terastack</title>
+<meta name="description" content="お客さんのトークンと注文を照合。串と生ビール、今すぐ出していい？">
+<link rel="icon" href="./sign.svg"><link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../arcade.css"><link rel="stylesheet" href="./style.css">
+<script type="module" src="./client.js"></script>
+</head><body>
+<header class="wrap"><a class="brand" href="../../">T<span>Terastack</span></a>
+<nav aria-label="メイン"><a href="../">← ミニゲーム一覧</a></nav></header>
+<main class="wrap arcade">
+<div class="mast"><img src="./sign.svg" alt="" width="96" height="80">
+<div><p class="eyebrow">MINI GAMES　/　02</p><h1>認可居酒屋「くしなま」</h1></div></div>
+<noscript>ゲームには JavaScript が必要です。</noscript>
+<div id="shift">
+  <div class="bar"><b id="clock"></b><span id="score"></span></div>
+  <div class="stamps" id="stamps" aria-hidden="true"></div>
+  <div class="shop">
+    <div class="curtain"><span>く</span><span>し</span><span>な</span><span>ま</span></div>
+    <div class="counter">
+      <div class="ticket">
+        <div class="bar"><b id="guest"></b><small id="serial"></small></div>
+        <h2 id="order" aria-live="polite"></h2>
+        <dl id="facts"></dl>
+      </div>
+      <div class="rules">
+        <h3>本日の店内ルール</h3>
+        <p>当店 <code>kushinama</code> 宛ての有効なアクセストークンのみ。「DPoP 必須」の伝票は鍵が一致する証明も必要。</p>
+        <dl>
+          <dt>料理</dt><dd>order:food</dd>
+          <dt>お酒</dt><dd>order:alcohol</dd>
+          <dt>本人の履歴</dt><dd>history:self</dd>
+        </dl>
+        <strong>お酒は多要素認証も必須！</strong>
+      </div>
+    </div>
+  </div>
+  <div id="choices" aria-label="注文への対応" role="group"></div>
+  <div class="notice" id="answer" hidden aria-live="polite">
+    <h2 id="judgment"></h2><p id="explanation"></p><button id="next"></button>
+  </div>
+</div>
+<div id="closing" class="panel" hidden>
+  <p class="eyebrow">閉 店　/　営業日報</p>
+  <h2 id="rank"></h2><p id="points" class="big"></p>
+  <div class="controls"><button id="review">ミスした注文を復習</button><button id="again" class="outline">もう一度開店</button></div>
+  <ul id="missed"></ul>
+</div>
+<p class="muted">全10組。あなたは注文APIを担当する店員です。伝票を見て対応を選んでください。<br>ゲーム用に判定を簡略化しています。表示のない検証項目は正常です。</p>
+</main></body></html>

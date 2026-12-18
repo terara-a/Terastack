@@ -1,0 +1,49 @@
+body {background-color: #f5f6f4; background-image: linear-gradient(#24374608 1px, transparent 1px),linear-gradient(90deg,#24374608 1px,transparent 1px); background-size: 24px 24px}
+.arcade {--accent:#263746; color: #263746}
+.worksite {background: #ffedb8; border-radius: 14px; overflow: hidden; padding: 0 20px 14px}
+.worksite::before {content: ""; display: block; margin: 0 -20px 16px; height: 10px; background: repeating-linear-gradient(-55deg,#263746 0 14px,#ffbf2f 14px 28px)}
+.worksite p {margin: 12px 0 0; font-size: 15px}
+.worksite label, #cleared {font-weight: bold}
+#level {width: auto; margin: 0; font-weight: bold; min-width: 0; max-width: 100%; font-size: 16px}
+#cleared {margin-left: auto}
+.directions {font-size: 14px}
+#steps {padding: 0; margin: 0; list-style: none}
+#steps li {display: flex; align-items: stretch; gap: 4px; margin-bottom: 6px; padding: 4px; background: white; border: 1px solid #ccd3d5; border-radius: 11px; scroll-margin-block: 12px 148px}
+#steps button {min-width: 44px; min-height: 44px; padding: 4px; background: #edf1f4; color: #263746; border: none; border-radius: 7px; font-size: 20px}
+#steps button:disabled {opacity: .33}
+#steps .label {display: flex; flex: 1; align-items: center; text-align: left; gap: 12px; cursor: grab; background: white; font-size: 15px; line-height: 1.45; min-width: 0}
+.label span {white-space: nowrap; font: bold 14px ui-monospace,monospace; color: #596974; padding-inline: 6px; border-right: 2px dotted #a8b3bc}
+#steps .target, #steps button:hover:not(:disabled), #steps .label[aria-pressed=true] {background: #ffedb8}
+#steps .wrong {border: 2px solid #b94a24}
+.toolbar {position: sticky; bottom: 0; padding: 10px; border: 1px solid #bdc9cd; border-radius: 14px; margin-top: 12px; background: #fff; box-shadow: 0 -4px 18px #26374610}
+#tip {text-align: center; margin: 0 0 8px; color: #873c18; font-size: 14px}
+#tip:empty {display:none}
+#check {background: #ffbf2f; color: #263746; min-width: 44%}
+#check:hover {background: #ffd15d}
+.sequence-title {margin-top: 24px}
+#sequence {--lanes: 8; background: #fff; padding: 0 12px 18px; border-radius: 12px; text-align: center; border: 1px solid var(--border)}
+#sequence.columns-3 {--lanes: 6}
+.lanes {display: grid; grid-template-columns: repeat(var(--lanes),1fr); align-items: center; min-height: 30px; background: repeating-linear-gradient(90deg,transparent 0 calc(50% - 1px),#c6d0d5 0 calc(50% + 1px),transparent 0 100%); background-size: calc(200% / var(--lanes)) 100%}
+.lanes:first-child {position: sticky; top: 0; background: white; padding-block: 12px; z-index: 1; gap: 2px}
+.lanes b {grid-column: span 2; padding: 7px 2px; font-size: clamp(11px,2vw,15px); color: white; background: #263746; border-radius: 6px}
+#sequence p {font-size: 14px; margin: 0; padding: 6px; background: #f2f5f6}
+.route {border-top: 2px solid #166c55; position: relative}
+.right::after, .left::before {content:""; position: absolute; top: -6px; border: 5px solid transparent}
+.right::after {right: 0; border-left: 9px solid #166c55; border-right: 0}
+.left::before {left: 0; border-right: 9px solid #166c55; border-left: 0}
+.start-0 {grid-column-start: 2}
+.start-1 {grid-column-start: 4}
+.start-2 {grid-column-start: 6}
+.start-3 {grid-column-start: 8}
+.end-1 {grid-column-end: 4}
+.end-2 {grid-column-end: 6}
+.end-3 {grid-column-end: 8}
+.local {grid-column-end: auto; justify-self: start; transform: translateX(-50%); background: white; border: none; font: bold 24px/1.2 sans-serif; color: #166c55}
+@media(max-width: 560px) {
+  .worksite {padding-inline: 12px}
+  #level {width: 100%; order: 1}
+  #steps .label {font-size: 13px; gap: 4px}
+  .label span {padding-inline: 2px; font-size: 12px}
+  #sequence {padding-inline: 4px}
+  .lanes b {line-height: 1.3; align-self: stretch; display: grid; place-items: center}
+}

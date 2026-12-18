@@ -1,0 +1,40 @@
+body {background: #faf6ee}
+#shift > .bar {font-weight: bold; color: #263747}
+.stamps {display: flex; gap: 5px; margin: 9px 0 16px}
+.stamps span {flex: 1; height: 7px; background: #dedbd2; border-radius: 4px}
+.stamps .hit {background: #166c55}
+.stamps .miss {background: #c84a32}
+.shop {background: repeating-linear-gradient(#ae7149 0 3px,#bb8054 3px 44px,#b67a50 44px 46px); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 0 #864d2c}
+.curtain {display: flex; justify-content: center; gap: 5px; background: #293847; font-family: "Noto Serif CJK JP",serif; color: #fff4d8}
+.curtain span {flex: 1; text-align: center; font-size: 23px; padding: 4px; border-bottom: 4px solid #435666; box-shadow: 0 5px 0 #0002}
+.curtain span + span {border-left: 3px solid #142131}
+.counter {display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; padding: 24px; gap: 24px}
+.ticket, .rules {padding: 20px; border-radius: 5px; box-shadow: 0 3px 8px #44241140}
+.ticket {background: #fffdfa; color: #292f36; border-bottom: 5px dotted #ead9c1}
+.ticket .bar {color: #a4331f}
+.ticket h2 {margin: 10px 0 16px}
+dl {display: grid; grid-template-columns: auto 1fr; font-size: 14px; gap: 7px 16px; margin: 0}
+.ticket dl {border-top: 1px dashed #c1bab2; padding-top: 12px}
+dd {font-weight: bold; margin: 0}
+.rules {background: #203a37; color: #fff9e9; outline: 1px solid #728780; outline-offset: -6px; font-size: 14px}
+.rules h3 {margin: 0; letter-spacing: .08em}
+.rules p {margin: 8px 0}
+.rules strong {display: block; color: #ffdb87; margin-top: 12px}
+.rules dd {font-family: ui-monospace, monospace}
+#choices {display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 22px}
+#choices button {padding: 12px 4px; font-size: 15px; background: white; color: #293847; border-color: #b6b2a8; box-shadow: 0 3px #ded8ca}
+#choices button:hover {background: #293847; color: white}
+#closing {text-align: center}
+#closing .controls {margin-top: 20px}
+#missed {text-align: left; padding: 0; list-style: none}
+#missed li {border-top: 1px dashed #b6b2a8; padding: 12px 0; font-size: 14px}
+@media(max-width: 690px) {
+  .counter {grid-template-columns: 1fr; padding: 12px; gap: 10px}
+  .curtain span {font-size: 17px; padding: 0}
+  .rules, .ticket {padding: 13px}
+  .ticket h2 {margin: 5px 0 8px}
+  .ticket dl {padding-top: 7px}
+  .rules p, .rules strong {margin: 4px 0}
+  .rules, dl {font-size: 13px; row-gap: 1px}
+  #choices {grid-template-columns: repeat(2,1fr); margin-top: 16px}
+}
