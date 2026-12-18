@@ -6,14 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>JWT鑑定士 ─ 灯ノ浦の十四日間 | Terastack</title>
 <meta name="description" content="港の審査官として、42人の通行証を鑑定。毎朝変わる規則と、あなたの判断で国の行方が変わる14日間。">
-<link rel="canonical" href="https://terara-a.github.io/Terastack/games/jwt-inspector/">
+<link rel="canonical" href="https://terara-a.github.io/jwt-appraiser/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Terastack">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:url" content="https://terara-a.github.io/Terastack/games/jwt-inspector/">
+<meta property="og:url" content="https://terara-a.github.io/jwt-appraiser/">
 <meta property="og:title" content="JWT鑑定士 ─ 灯ノ浦の十四日間 | Terastack">
 <meta property="og:description" content="その通行証は偽物だ。それでも、あなたは通しますか？ 港の審査官として42人の通行証を調べ、国の行方を決める14日間。">
-<meta property="og:image" content="https://terara-a.github.io/Terastack/games/jwt-inspector/og.png">
+<meta property="og:image" content="https://terara-a.github.io/jwt-appraiser/og.png">
 <meta property="og:image:alt" content="夕暮れの港に浮かぶ船と灯台。JWT鑑定士 ─ 灯ノ浦の十四日間。「その通行証は偽物だ。それでも、あなたは通しますか？」">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -21,124 +21,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="JWT鑑定士 ─ 灯ノ浦の十四日間 | Terastack">
 <meta name="twitter:description" content="その通行証は偽物だ。それでも、あなたは通しますか？ 港の審査官として42人の通行証を調べ、国の行方を決める14日間。">
-<meta name="twitter:image" content="https://terara-a.github.io/Terastack/games/jwt-inspector/og.png">
+<meta name="twitter:image" content="https://terara-a.github.io/jwt-appraiser/og.png">
 <meta name="twitter:image:alt" content="夕暮れの港に浮かぶ船と灯台。JWT鑑定士 ─ 灯ノ浦の十四日間。「その通行証は偽物だ。それでも、あなたは通しますか？」">
-<link rel="icon" href="./sign.svg">
-<link rel="stylesheet" href="../../style.css">
-<link rel="stylesheet" href="./style.css">
-<script type="module" src="./client.js"></script>
+<meta http-equiv="refresh" content="0; url=https://terara-a.github.io/jwt-appraiser/">
 </head>
 <body>
-<header class="wrap"><a class="brand" href="../../">T<span>Terastack</span></a>
-<nav aria-label="メイン"><a href="../">← ミニゲーム一覧</a></nav></header>
-<main class="wrap">
-<div id="port">
-  <div class="title">
-    <span class="eyebrow">MINI GAMES　/　05</span>
-    <h1>JWT鑑定士</h1>
-    <p>灯ノ浦の十四日間</p>
-  </div>
-</div>
-<noscript>ゲームには JavaScript が必要です。</noscript>
-<section id="intro" class="paper">
-  <div>
-    <p class="kicker">灯ノ浦港　旅客審査室</p>
-    <h2>この港を、任せます。</h2>
-    <p>祭りの七日間、そして国境が閉じるまでの七日間。記者の鞄には政府の秘密が、楽士の手には書き換えられた通行証がある。</p>
-    <p>発行者（iss）と鍵の識別子（kid）を照合し、署名を検証しよう。港の規則と旅客の事情を踏まえて、通すか、差し戻すかを決めるのはあなただ。</p>
-  </div>
-  <div class="start">
-    <p id="resume">全14日・42人　時間制限なし</p>
-    <button id="start" disabled>勤務を始める →</button>
-    <p id="save-info">1人ごとにこのブラウザに自動保存</p>
-    <button id="reset" class="link" hidden>最初から始める</button>
-  </div>
-</section>
-<p id="warning" role="status" hidden>進行状況を保存できません。このまま遊べますが、ページを閉じると今回の続きから再開できません。</p>
-<section class="paper" id="event" hidden>
-  <p class="kicker" id="when"></p>
-  <h2 id="event-title" tabindex="-1" aria-describedby="story"></h2>
-  <p id="story"></p>
-  <code id="paper-slip"></code>
-  <div id="options"></div>
-</section>
-<section id="desk" hidden>
-  <div id="shift" tabindex="-1">
-    <h2><span id="day"></span> <span id="headline"></span></h2>
-    <div class="progress"><span id="position"></span><span id="score"></span></div>
-  </div>
-  <details id="bag" hidden>
-    <summary>持ち物　／　ミオの紙片</summary>
-    <code id="slip"></code>
-    <button id="read-slip">JWT としてデコードする</button>
-    <p id="unreadable" role="status"></p>
-  </details>
-  <div class="counter">
-    <div class="left">
-      <div class="notice">
-        <h3>港湾局からの通達</h3>
-        <p id="news"></p><p id="press" hidden></p>
-      </div>
-      <div class="window">
-        <svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><use id="face"/></svg>
-        <div>
-          <h3 id="name"></h3>
-          <p id="quote"></p>
-        </div>
-      </div>
-      <div class="rules">
-        <h3>港の審査規則</h3>
-        <dl id="rows"></dl>
-        <p>すべて当日の UTC。時刻の誤差は考慮しません。</p>
-      </div>
-    </div>
-    <div class="pass">
-      <div class="passhead"><h3>通行証</h3><div>現在 <b id="clock"></b></div></div>
-      <div id="tools">
-        <details id="raw" open><summary>提示された文字列</summary><pre id="token"></pre></details>
-        <button id="decode">デコードする</button>
-        <div id="decoded" hidden>
-          <h3>ヘッダー / ペイロード</h3>
-          <pre id="json"></pre>
-          <p id="times"></p>
-        </div>
-        <label for="key">公開鍵台帳　発行者 / kid / 状態</label>
-        <select id="key"></select>
-        <button id="verify" disabled>署名を検証する</button>
-        <p id="verification" role="status"></p>
-      </div>
-      <p id="error" role="alert" hidden>通行証を処理できませんでした。HTTPS 対応のブラウザで開き直してください。</p>
-      <div id="actions">
-        <button id="deny">差し戻す</button>
-        <button id="allow">通す</button>
-      </div>
-      <div id="report" hidden>
-        <div class="ruling"><b id="stamp"></b><h3 id="result" tabindex="-1" aria-describedby="reason"></h3></div>
-        <p id="reason"></p>
-        <button id="next"></button>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="paper" id="end" hidden>
-  <p class="kicker">国境閉鎖　／　勤務終了</p>
-  <h2 id="ending" tabindex="-1" aria-describedby="epilogue"></h2>
-  <p id="epilogue"></p>
-  <details id="terminal" hidden>
-    <summary>船の端末に残った照会記録</summary>
-    <pre id="receipt"></pre>
-    <p>紙片はオペークアクセストークンでした。端末は文字列を発行元に照会して、有効性と乗船権限を確認しました。このゲームでは照会をブラウザ内で再現しています。</p>
-    <a href="https://www.rfc-editor.org/rfc/rfc7662" target="_blank" rel="noopener">Token Introspection（RFC 7662）↗</a>
-  </details>
-  <p id="stats"></p>
-  <details id="journal">
-    <summary id="log-title"></summary>
-    <ol id="log"></ol>
-  </details>
-  <button id="again">もう一度、初日から →</button>
-</section>
-<div class="foot"><p>架空の港の規則を使う学習ゲームです。ブラウザ内で教材用の鍵と JWT を生成します。外部への送信はありません。</p>
-<a href="https://www.rfc-editor.org/rfc/rfc7519#section-4.1" target="_blank" rel="noopener">JWT の仕様（RFC 7519）↗</a></div>
-</main>
+<p>JWT鑑定士は移転しました。<a href="https://terara-a.github.io/jwt-appraiser/">新しいページで遊ぶ</a></p>
 </body>
 </html>
