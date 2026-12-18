@@ -130,12 +130,6 @@ pre {padding:14px; background:#183148; border-radius:6px; color:#ffedc5; white-s
   .foot {font-size:12px}
 }
 
-#decision fieldset {margin:14px 0; padding:8px; border:1px solid #b7a98b; border-radius:6px}
-#decision legend, #decision h3 {font-weight:bold; font-size:15px}
-#decision label {display:inline-flex; align-items:center; justify-content:center; gap:8px; width:48%; padding:10px 0; cursor:pointer; font-size:16px; border-radius:5px}
-#decision label:has(:checked) {background:#ffe2a2; font-weight:bold}
-#decision input {width:18px; height:18px; margin:0; accent-color:#17384f}
-#decision p {font-size:13px; margin:5px 0 12px}
 #actions button:disabled {opacity:.5; cursor:not-allowed}
 #bag {padding:8px 14px; border:1px dashed var(--amber); border-radius:6px; margin-top:0}
 #bag summary {color:var(--amber)}

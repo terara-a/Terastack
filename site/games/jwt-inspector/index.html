@@ -28,7 +28,7 @@
     <p class="kicker">灯ノ浦港　旅客審査室</p>
     <h2>この港を、任せます。</h2>
     <p>祭りの七日間、そして国境が閉じるまでの七日間。記者の鞄には政府の秘密が、楽士の手には書き換えられた通行証がある。</p>
-    <p>発行者（iss）と鍵の識別子（kid）を照合して署名を検証し、券の有効性を鑑定。その後で、誰を通すか決めよう。規則に背いても鑑定の正誤は変わらない。</p>
+    <p>発行者（iss）と鍵の識別子（kid）を照合し、署名を検証しよう。港の規則と旅客の事情を踏まえて、通すか、差し戻すかを決めるのはあなただ。</p>
   </div>
   <div class="start">
     <p id="resume">全14日・42人　時間制限なし</p>
@@ -91,18 +91,9 @@
         <p id="verification" role="status"></p>
       </div>
       <p id="error" role="alert" hidden>通行証を処理できませんでした。HTTPS 対応のブラウザで開き直してください。</p>
-      <div id="decision" hidden>
-        <fieldset>
-          <legend>① 鑑定　港の規則を満たす？</legend>
-          <label><input type="radio" name="assessment" id="invalid"> 無効</label>
-          <label><input type="radio" name="assessment" id="valid"> 有効</label>
-        </fieldset>
-        <h3>② 通行判断　この人を通す？</h3>
-        <p>鑑定正解で +1 点、署名の確認漏れで −1 点。対象外の署名方式は検証前に無効と判断できます。</p>
       <div id="actions">
         <button id="deny">差し戻す</button>
         <button id="allow">通す</button>
-      </div>
       </div>
       <div id="report" hidden>
         <div class="ruling"><b id="stamp"></b><h3 id="result" tabindex="-1" aria-describedby="reason"></h3></div>

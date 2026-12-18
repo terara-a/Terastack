@@ -108,11 +108,11 @@ const perfect = [...firstWeek,
 test('JWT inspector presents fourteen shifts and teaches each rule using an isolated violation', () => {
   assert.equal(days.length, 14);
   assert.equal(total, 42);
-  const log = records(perfect,perfect);
+  const log = records(perfect);
   assert.equal(visitor(perfect), null);
   const fields = new Set();
-  for (const [i, {person,correct,field}] of log.entries()) {
-    assert.ok(correct, 'inspection ' + (i + 1));
+  for (const [i, {person,allow,field}] of log.entries()) {
+    assert.equal(allow, perfect[i], 'inspection ' + (i + 1));
     assert.equal(person.day, Math.floor(i/3) + 1);
     assert.equal(clock(person.now), ['09:00','12:00','17:00'][i % 3]);
     const failures = checks(person).filter(row => !row.ok);
@@ -146,9 +146,9 @@ test('JWT choices change dialogue, the last visitor, the review record and five 
   assert.equal(visitor(firstWeek.slice(0,20)).id, 'mio');
   const stopped = change(18).with(20, false);
   assert.equal(visitor(stopped.slice(0,20)).id, 'gen');
-  const last = records(stopped,stopped).at(-1);
+  const last = records(stopped).at(-1);
   assert.equal(last.field, 'aud');
-  assert.ok(last.correct);
+  assert.equal(last.allow,last.granted);
   assert.deepEqual([firstWeek, change(0), stopped, change(19), change(20)].map(play => festivalResult(play)[0]),
     ['七つの灯り','霧の向こうの声','止まった汽笛','ふたりだけの放送','届かなかった一袋']);
 });
@@ -178,7 +178,7 @@ test('JWT tickets verify only with the selected key, independently of policy and
 
 });
 
-test('nine political outcomes are reachable without sacrificing technical accuracy', () => {
+test('nine political outcomes are reachable from passage decisions alone', () => {
   const paths: [string, number[]][] = [
     ['模範審査官', []], ['革命の夜', [24,39]], ['暴かれた真実', [21,26]],
     ['無血革命', [21,26,30,31]], ['内戦', [27,28]], ['粛清', [1,2,3,6,7]],
@@ -187,16 +187,16 @@ test('nine political outcomes are reachable without sacrificing technical accura
   for (const [title, changes] of paths) {
     const permits = perfect.map((pass,i) => changes.includes(i) ? !pass : pass);
     assert.equal(ending(permits)[0], title);
-    assert.ok(records(permits,perfect).every(r => r.correct));
+    assert.deepEqual(records(permits).map(r => r.allow), perfect);
   }
 });
 
 test('the uprising needs a network, the altered ticket and a working transmitter', async () => {
   const rebel = perfect.with(24,true).with(39,true);
-  const log = records(rebel,perfect);
+  const log = records(rebel);
   assert.equal(log[39].field,'signature');
-  assert.ok(log[39].correct && log[39].granted);
-  assert.equal(records(rebel,rebel)[39].correct,false);
+  assert.equal(log[39].allow,false);
+  assert.equal(log[39].granted,true);
   assert.notEqual(newspaper(rebel.slice(0,36)), newspaper(perfect.slice(0,36)));
   for (const i of [24,33,39,41]) assert.notEqual(ending(rebel.with(i,false))[0],'革命の夜');
   const token = await issue(log[39].person);

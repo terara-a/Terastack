@@ -7,7 +7,6 @@ import {slip, passage, restoreItem, inspectPass, boardingReceipt} from './passag
 
 let item = 'none';
 const key = 'terastack.jwt-inspector.v3';
-let assessments = [];
 let token, checked;
 let skipped = [];
 let choices = [];
@@ -17,7 +16,6 @@ try {
   if (Array.isArray(previous) && previous.length <= total && previous.every(x => typeof x === 'boolean')) {
     choices = previous;
     item = restoreItem(choices.length, saved.item);
-    assessments = choices.map((_,i) => typeof saved.assessments?.[i] === 'boolean' ? saved.assessments[i] : null);
     skipped = choices.map((_,i) => Array.isArray(saved.skipped) && saved.skipped[i] === true);
   }
 } catch {
@@ -26,7 +24,7 @@ try {
 
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify({choices, skipped, assessments, item}));
+    localStorage.setItem(key, JSON.stringify({choices, skipped, item}));
     $('warning').hidden = true;
   } catch {
     $('warning').hidden = false;
@@ -40,12 +38,7 @@ function showSection(id) {
 }
 
 function updateScore() {
-  $('score').textContent = '監査 ' + audit() + ' 点';
-}
-
-function audit() {
-  return records(choices, assessments).reduce((points, item, i) =>
-    points + Number(item.correct) - Number(item.assessment !== null && skipped[i]), 0);
+  $('score').textContent = '署名確認漏れ ' + skipped.filter(Boolean).length + ' 件';
 }
 
 function decodedPass() {
@@ -64,12 +57,6 @@ $('key').onchange = () => {
   $('verify').disabled = !$('key').value;
 };
 
-function lockDecision() {
-  const locked = $('key').disabled || !($('valid').checked || $('invalid').checked);
-  $('allow').disabled = $('deny').disabled = locked;
-}
-$('valid').onchange = $('invalid').onchange = lockDecision;
-
 $('verify').onclick = async () => {
   $('verify').disabled = $('key').disabled = true;
   $('allow').disabled = $('deny').disabled = true;
@@ -82,7 +69,7 @@ $('verify').onclick = async () => {
     $('error').hidden = false;
   } finally {
     $('verify').disabled = $('key').disabled = false;
-    if ($('error').hidden) lockDecision();
+    $('allow').disabled = $('deny').disabled = !$('error').hidden;
   }
 };
 
@@ -138,9 +125,7 @@ async function present() {
   const headline = newspaper(choices);
   $('press').hidden = !headline;
   $('press').textContent = '灯ノ浦日報　' + headline;
-  $('valid').checked = $('invalid').checked = false;
-  $('decision').hidden = true;
-  lockDecision();
+  $('allow').disabled = $('deny').disabled = false;
   const rules = checks(person).filter(row => row.key !== 'signature');
   $('rows').replaceChildren(element('dt','署名'), element('dd','有効な鍵で一致'),
     ...rules.flatMap(row => [element('dt',row.name + ' ' + row.key), element('dd',row.rule)]));
@@ -155,7 +140,7 @@ async function present() {
   try {
     token = await issue(person);
     $('token').textContent = token;
-    $('decision').hidden = $('actions').hidden = $('tools').hidden = $('decode').hidden = false;
+    $('actions').hidden = $('tools').hidden = $('decode').hidden = false;
   } catch {
     $('error').hidden = false;
   }
@@ -165,20 +150,17 @@ function decide(allow) {
   if ($('actions').hidden || choices.length >= total) return;
   const person = visitor(choices);
   const answer = judge(person);
-  const assessment = $('valid').checked;
-  assessments.push(assessment);
-  const correct = answer.allow === assessment;
   // Rejecting an unsupported algorithm before verification is correct.
-  const missedCheck = !checked && (assessment || answer.field !== 'alg');
+  const missedCheck = !checked && (allow || answer.field !== 'alg');
   skipped.push(missedCheck);
   choices.push(allow);
   save();
-  $('decision').hidden = $('actions').hidden = true;
+  $('actions').hidden = true;
   $('tools').hidden = true;
   $('stamp').textContent = allow ? '通行許可' : '差し戻し';
   $('stamp').classList.toggle('red', !allow);
-  $('result').textContent = correct ? '鑑定正解' : '鑑定ミス ・ ' + (answer.allow ? '有効' : '無効');
-  $('reason').textContent = answer.reason + (missedCheck ? ' 署名の確認漏れで監査 −1 点。' : '');
+  $('result').textContent = answer.allow ? '規則上は有効' : '規則上は無効';
+  $('reason').textContent = answer.reason + (missedCheck ? ' 署名の確認が漏れています。' : '');
   updateScore();
   $('next').textContent = choices.length === total ? '国の行方を見る →' : person.slot === 2 ? '翌朝へ →' : '次の旅客へ →';
   $('report').hidden = false;
@@ -194,16 +176,15 @@ function finish() {
   $('receipt').textContent = item === 'used' ? JSON.stringify(boardingReceipt, null, 2) : '';
   $('ending').textContent = title;
   $('epilogue').textContent = text;
-  const log = records(choices, assessments);
-  const graded = log.filter(item => item.assessment !== null);
-  $('stats').textContent = '鑑定正解 ' + graded.filter(r => r.correct).length + ' / ' + graded.length + ' 人　監査 ' + audit() + ' 点';
-  $('log-title').textContent = '鑑定と通行の記録を見る（旧版の判断は採点外）';
+  const log = records(choices);
+  const aligned = log.filter(entry => entry.granted === entry.allow).length;
+  $('stats').textContent = '規則に沿った判断 ' + aligned + ' / ' + total + ' 件　署名確認漏れ ' + skipped.filter(Boolean).length + ' 件';
+  $('log-title').textContent = '通行記録を見る';
   $('journal').open = false;
-  $('log').replaceChildren(...log.map(({person,allow,reason,assessment,granted},i) => {
+  $('log').replaceChildren(...log.map(({person,allow,reason,granted},i) => {
     const item = element('li', '');
     const heading = person.day + '日目 ' + clock(person.now) + '　' + person.name;
-    const verdict = assessment === null ? '旧版' : assessment ? '有効' : '無効';
-    item.append(element('b', heading), element('div', '鑑定「' + verdict + '」／ ' + (granted ? '通行許可' : '差し戻し')),
+    item.append(element('b', heading), element('div', granted ? '通行許可' : '差し戻し'),
       element('div', '規則上は' + (allow ? '有効' : '無効') + '。' + reason + (skipped[i] ? ' 署名未確認。' : '')));
     return item;
   }));
@@ -214,7 +195,6 @@ function finish() {
 function reset() {
   item = 'none';
   choices = [];
-  assessments = [];
   skipped = [];
   save();
   present();

@@ -127,12 +127,11 @@ export function judge(person) {
   return {allow:true, field:null, reason};
 }
 
-export function records(history, assessments = []) {
+export function records(history) {
   return history.map((granted, i) => {
     const person = visitor(history.slice(0, i));
     const result = judge(person);
-    const assessment = assessments[i] ?? null;
-    return {...result, granted, person, assessment, correct:assessment === result.allow};
+    return {...result, granted, person};
   });
 }
 
