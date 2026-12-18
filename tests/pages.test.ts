@@ -39,34 +39,36 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
     assert.ok(!first.includes('NEVER-PUBLISH'));
     const home = await readFile(`${root}/dist/index.html`, 'utf8');
     const menu = await readFile(`${root}/dist/games/index.html`, 'utf8');
-    for (const slug of ['oauth-karuta', 'kushinama', 'high-low', 'flow', 'jwt-inspector']) {
+    for (const slug of ['oauth-karuta', 'kushinama', 'high-low', 'flow']) {
       assert.ok(menu.includes(`href="./${slug}/"`));
       const files = await readdir(`${root}/dist/games/${slug}`);
       for (const file of ['index.html', 'client.js']) assert.ok(files.includes(file));
     }
-    for (const file of ['shared.js', 'arcade.css', 'flow/levels.js', 'high-low/game.js', 'kushinama/game.js',
-      'jwt-inspector/game.js', 'jwt-inspector/tokens.js', 'jwt-inspector/crisis.js', 'jwt-inspector/passage.js', 'jwt-inspector/style.css', 'jwt-inspector/crew.svg', 'jwt-inspector/harbor.svg', 'jwt-inspector/sign.svg']) {
+    for (const file of ['shared.js', 'arcade.css', 'flow/levels.js', 'high-low/game.js', 'kushinama/game.js', 'jwt-inspector/sign.svg']) {
       assert.equal(await readFile(`${root}/dist/games/${file}`, 'utf8'), await readFile(`site/games/${file}`, 'utf8'));
     }
-    for (const slug of ['oauth-karuta', 'jwt-inspector']) {
-      const game = await readFile(`${root}/dist/games/${slug}/index.html`, 'utf8');
-      const meta = Object.fromEntries([...game.split('</head>')[0].matchAll(
-        /<meta (?:name|property)="([^"]+)" content="([^"]+)"/g
-      )].map(([, key, value]) => [key, value]));
-      const url = `https://terara-a.github.io/Terastack/games/${slug}/`;
-      assert.ok(game.includes(`<link rel="canonical" href="${url}">`));
-      assert.equal(meta['og:url'], url);
-      assert.equal(meta['og:image'], url + 'og.png');
-      assert.equal(meta['twitter:card'], 'summary_large_image');
-      for (const field of ['title', 'description', 'image', 'image:alt']) {
-        assert.ok(meta['og:' + field]);
-        assert.equal(meta['twitter:' + field], meta['og:' + field]);
-      }
-      const png = await readFile(`${root}/dist/games/${slug}/og.png`);
-      assert.equal(png.readUInt32BE(16), Number(meta['og:image:width']));
-      assert.equal(png.readUInt32BE(20), Number(meta['og:image:height']));
+    const app = 'https://terara-a.github.io/jwt-appraiser/';
+    assert.ok(menu.includes(`href="${app}"`));
+    const redirect = await readFile(`${root}/dist/games/jwt-inspector/index.html`, 'utf8');
+    assert.ok(redirect.includes(`<meta http-equiv="refresh" content="0; url=${app}">`));
+    assert.ok(redirect.includes(`<a href="${app}">`));
+    assert.ok(redirect.includes(`property="og:image" content="${app}og.png"`));
+    const game = await readFile(`${root}/dist/games/oauth-karuta/index.html`, 'utf8');
+    const meta = Object.fromEntries([...game.split('</head>')[0].matchAll(
+      /<meta (?:name|property)="([^"]+)" content="([^"]+)"/g
+    )].map(([, key, value]) => [key, value]));
+    const gameUrl = `https://terara-a.github.io/Terastack/games/oauth-karuta/`;
+    assert.ok(game.includes(`<link rel="canonical" href="${gameUrl}">`));
+    assert.equal(meta['og:url'], gameUrl);
+    assert.equal(meta['og:image'], gameUrl + 'og.png');
+    assert.equal(meta['twitter:card'], 'summary_large_image');
+    for (const field of ['title', 'description', 'image', 'image:alt']) {
+      assert.ok(meta['og:' + field]);
+      assert.equal(meta['twitter:' + field], meta['og:' + field]);
     }
-    const gameUrl = 'https://terara-a.github.io/Terastack/games/oauth-karuta/';
+    const png = await readFile(`${root}/dist/games/oauth-karuta/og.png`);
+    assert.equal(png.readUInt32BE(16), Number(meta['og:image:width']));
+    assert.equal(png.readUInt32BE(20), Number(meta['og:image:height']));
     for (const file of ['index.html','client.js','game.js','examples.js']) {
       assert.equal(await readFile(`${root}/dist/games/oauth-karuta/${file}`, 'utf8'), await readFile(`site/games/oauth-karuta/${file}`, 'utf8'));
     }

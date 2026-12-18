@@ -1,4 +1,3 @@
-import {buildInspectorCard} from './jwt-inspector-card.ts';
 import {buildKarutaResults} from './karuta-results.ts';
 import {build} from 'esbuild';
 import {readFile, readdir, mkdir, copyFile, writeFile, cp, rm} from 'node:fs/promises';
@@ -71,7 +70,6 @@ export async function buildPages(root = '.', output = 'dist') {
     await cp(join(root, 'site', dir), join(target, dir), {recursive:true});
   }
   await buildKarutaResults(target);
-  await buildInspectorCard(target);
   // Bundle locally so no third-party scripts or CDN requests run in the credential page.
   await build({
     entryPoints:[join(import.meta.dirname,'../examples/mdoc-lab/client.js')], bundle:true, format:'esm', platform:'browser',
