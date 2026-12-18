@@ -35,13 +35,15 @@ export function decode(token) {
   return {header:read(header), payload:read(payload)};
 }
 
-export async function issue({header, payload, signature}) {
+export async function issue({header, payload, signature, originalAudience}) {
+  // The last-day courier changed cargo to gate after the issuer signed the pass.
   const input = [header,payload].map(value => encode(utf8.encode(JSON.stringify(value)))).join('.');
+  const original = originalAudience ? input.split('.')[0] + '.' + encode(utf8.encode(JSON.stringify({...payload, aud:originalAudience}))) : input;
   const legacy = header.alg === 'RS256';
   const {privateKey} = await keys(legacy ? 'legacy' : payload.iss + '/' + header.kid);
-  const signed = await crypto.subtle.sign(legacy ? 'RSASSA-PKCS1-v1_5' : algorithm, privateKey, utf8.encode(input));
+  const signed = await crypto.subtle.sign(legacy ? 'RSASSA-PKCS1-v1_5' : algorithm, privateKey, utf8.encode(original));
   const proof = new Uint8Array(signed);
-  if (signature === false) proof[0] ^= 1; // Damaged pass on the first day.
+  if (signature === false && !originalAudience) proof[0] ^= 1; // Damaged pass on the first day.
   return input + '.' + encode(proof);
 }
 

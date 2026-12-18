@@ -45,7 +45,7 @@ test('site build is repeatable and publishes only whitelisted static files',asyn
       for (const file of ['index.html', 'client.js']) assert.ok(files.includes(file));
     }
     for (const file of ['shared.js', 'arcade.css', 'flow/levels.js', 'high-low/game.js', 'kushinama/game.js',
-      'jwt-inspector/game.js', 'jwt-inspector/tokens.js', 'jwt-inspector/style.css', 'jwt-inspector/crew.svg', 'jwt-inspector/harbor.svg', 'jwt-inspector/sign.svg']) {
+      'jwt-inspector/game.js', 'jwt-inspector/tokens.js', 'jwt-inspector/crisis.js', 'jwt-inspector/passage.js', 'jwt-inspector/style.css', 'jwt-inspector/crew.svg', 'jwt-inspector/harbor.svg', 'jwt-inspector/sign.svg']) {
       assert.equal(await readFile(`${root}/dist/games/${file}`, 'utf8'), await readFile(`site/games/${file}`, 'utf8'));
     }
     const game = await readFile(`${root}/dist/games/oauth-karuta/index.html`, 'utf8');

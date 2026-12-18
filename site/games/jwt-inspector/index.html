@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
-<title>JWT鑑定士 ─ 灯ノ浦の七日間 | Terastack</title>
-<meta name="description" content="港の審査官として、21人のJWT通行証を鑑定。毎朝変わる規則と、あなたの判断で手紙の行方が変わる7日間。">
+<title>JWT鑑定士 ─ 灯ノ浦の十四日間 | Terastack</title>
+<meta name="description" content="港の審査官として、42人のJWT通行証を鑑定。毎朝変わる規則と、あなたの判断で国の行方が変わる14日間。">
 <link rel="icon" href="./sign.svg">
 <link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="./style.css">
@@ -19,7 +19,7 @@
   <div class="title">
     <span class="eyebrow">MINI GAMES　/　05</span>
     <h1>JWT鑑定士</h1>
-    <p>灯ノ浦の七日間</p>
+    <p>灯ノ浦の十四日間</p>
   </div>
 </div>
 <noscript>ゲームには JavaScript が必要です。</noscript>
@@ -27,22 +27,35 @@
   <div>
     <p class="kicker">灯ノ浦港　旅客審査室</p>
     <h2>この港を、任せます。</h2>
-    <p>年に一度の灯送りまで、あと七日。島々から手紙を積んだ船がやってくる。</p>
-    <p>JWT をデコードし、発行者（iss）と鍵の識別子（kid）で公開鍵を選んで署名を検証。港の規則をすべて満たせば「通す」、ひとつでも違えば「差し戻す」。正解で1点。署名の確認を省くと1点減点。許可されていない署名方式は検証せずに差し戻そう。</p>
+    <p>祭りの七日間、そして国境が閉じるまでの七日間。記者の鞄には政府の秘密が、楽士の手には書き換えられた通行証がある。</p>
+    <p>発行者（iss）と鍵の識別子（kid）を照合して署名を検証し、券の有効性を鑑定。その後で、誰を通すか決めよう。規則に背いても鑑定の正誤は変わらない。</p>
   </div>
   <div class="start">
-    <p id="resume">全7日・21人　時間制限なし</p>
+    <p id="resume">全14日・42人　時間制限なし</p>
     <button id="start" disabled>勤務を始める →</button>
     <p id="save-info">1人ごとにこのブラウザに自動保存</p>
     <button id="reset" class="link" hidden>最初から始める</button>
   </div>
 </section>
 <p id="warning" role="status" hidden>進行状況を保存できません。このまま遊べますが、ページを閉じると今回の続きから再開できません。</p>
+<section class="paper" id="event" hidden>
+  <p class="kicker" id="when"></p>
+  <h2 id="event-title" tabindex="-1" aria-describedby="story"></h2>
+  <p id="story"></p>
+  <code id="paper-slip"></code>
+  <div id="options"></div>
+</section>
 <section id="desk" hidden>
   <div id="shift" tabindex="-1">
     <h2><span id="day"></span> <span id="headline"></span></h2>
     <div class="progress"><span id="position"></span><span id="score"></span></div>
   </div>
+  <details id="bag" hidden>
+    <summary>持ち物　／　ミオの紙片</summary>
+    <code id="slip"></code>
+    <button id="read-slip">JWT としてデコードする</button>
+    <p id="unreadable" role="status"></p>
+  </details>
   <div class="counter">
     <div class="left">
       <div class="notice">
@@ -78,9 +91,18 @@
         <p id="verification" role="status"></p>
       </div>
       <p id="error" role="alert" hidden>通行証を処理できませんでした。HTTPS 対応のブラウザで開き直してください。</p>
+      <div id="decision" hidden>
+        <fieldset>
+          <legend>① 鑑定　港の規則を満たす？</legend>
+          <label><input type="radio" name="assessment" id="invalid"> 無効</label>
+          <label><input type="radio" name="assessment" id="valid"> 有効</label>
+        </fieldset>
+        <h3>② 通行判断　この人を通す？</h3>
+        <p>鑑定正解で +1 点、署名の確認漏れで −1 点。対象外の署名方式は検証前に無効と判断できます。</p>
       <div id="actions">
         <button id="deny">差し戻す</button>
         <button id="allow">通す</button>
+      </div>
       </div>
       <div id="report" hidden>
         <div class="ruling"><b id="stamp"></b><h3 id="result" tabindex="-1" aria-describedby="reason"></h3></div>
@@ -91,9 +113,15 @@
   </div>
 </section>
 <section class="paper" id="end" hidden>
-  <p class="kicker">灯送りの夜　／　勤務終了</p>
+  <p class="kicker">国境閉鎖　／　勤務終了</p>
   <h2 id="ending" tabindex="-1" aria-describedby="epilogue"></h2>
   <p id="epilogue"></p>
+  <details id="terminal" hidden>
+    <summary>船の端末に残った照会記録</summary>
+    <pre id="receipt"></pre>
+    <p>紙片はオペークアクセストークンでした。端末は文字列を発行元に照会して、有効性と乗船権限を確認しました。このゲームでは照会をブラウザ内で再現しています。</p>
+    <a href="https://www.rfc-editor.org/rfc/rfc7662" target="_blank" rel="noopener">Token Introspection（RFC 7662）↗</a>
+  </details>
   <p id="stats"></p>
   <details id="journal">
     <summary id="log-title"></summary>

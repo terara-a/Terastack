@@ -56,4 +56,16 @@
   <path fill="#a44b4a" d="M8 6h16v2H8z"/>
   <use href="#jacket" color="#6e5368"/>
  </symbol>
+ <symbol id="press" viewBox="0 0 32 32">
+  <use href="#face" color="#ecb387"/>
+  <path fill="#582e32" d="M5 14V6h3V3h16v3h3v8h-4v-4h-7V8h-3v3H9v3zM5 18h3v7H5zm19 0h3v7h-3z"/>
+  <path fill="#23736c" d="M4 8V5h4V3h14v2h4v3z"/>
+  <use href="#jacket" color="#bb7842"/>
+ </symbol>
+ <symbol id="guard" viewBox="0 0 32 32">
+  <use href="#face" color="#d5956c"/>
+  <path fill="#1a344b" d="M4 8V3h24v5h-4v3H8V8zM9 12h5v1H9zm9 0h5v1h-5z"/>
+  <path fill="#feb745" d="M6 7h20v1H6zm8-3h4v3h-4z"/>
+  <use href="#jacket" color="#254864"/>
+ </symbol>
 </svg>
