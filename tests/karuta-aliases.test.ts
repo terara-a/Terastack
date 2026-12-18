@@ -47,3 +47,17 @@ test('failures stay pending without losing other results, and can be retried', a
   assert.deepEqual(retry.result['12346'], result['12346']);
   assert.ok(retry.result['12345'].includes('RTR'));
 });
+
+test('translate scope and chaining as phrases while preserving technical abbreviations', () => {
+  assert.ok(suggestions('OAuth Identity and Authorization Chaining Across Domains', '')
+    .includes('ドメイン間のアイデンティティと認可の連鎖'));
+  assert.ok(suggestions('OAuth Token Exchange Across Domains', '').includes('ドメイン間のトークン交換'));
+  assert.ok(suggestions('OAuth JWT Validation', '').includes('JWT検証'));
+  assert.ok(suggestions('Updates to OAuth JWT Client Authentication', '').includes('JWTクライアント認証の更新'));
+});
+
+test('partial translations with unknown English words stay pending', async () => {
+  const {result, pending} = await generate([{number:'12345', title:'OAuth Token Flibbertigibbet'}], {}, async () => '');
+  assert.deepEqual(pending, ['12345']);
+  assert.deepEqual(result, {});
+});

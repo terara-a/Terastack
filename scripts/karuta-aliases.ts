@@ -42,18 +42,31 @@ const terms: Record<string, string> = {
 };
 
 function japanese(text: string) {
-  return text.replace(/best current practice/gi, 'ベストプラクティス')
+  // Move scope to the front before translating the remaining noun phrase.
+  const scope = /\s+across domains$/i;
+  const prefix = scope.test(text) ? 'ドメイン間の' : '';
+  const translated = text.replace(scope, '')
+    .replace(/\bchaining$/i, ' の連鎖')
+    .replace(/\bbest current practice\b/gi, 'ベストプラクティス')
     .replace(/demonstrating proof of possession/gi, '所持証明')
     .replace(/step[- ]up/gi, 'ステップアップ')
     .replace(/json web token/gi, 'JWT')
+    .replace(/security assertion markup language/gi, 'SAML')
+    .replace(/(?:a set of )?simple authentication and security layer/gi, 'SASL')
+    .replace(/jwt-secured/gi, 'JWT で保護された')
+    .replace(/assertion-based/gi, 'アサーションに基づく')
     .split(/[\s:-]+/).map(word => {
       const key = word.toLowerCase();
       if (/^(the|an?|of|for|to|by|with|using|in)$/.test(key)) return '';
       if (key === 'and') return 'と';
       const singular = key.replace(/s$/, '');
       if (Object.hasOwn(terms, key)) return terms[key];
-      return Object.hasOwn(terms, singular) ? terms[singular] : word;
-    }).join('');
+      if (Object.hasOwn(terms, singular)) return terms[singular];
+      // Keep acronyms and version numbers. Unknown words need vocabulary review.
+      if (/^(?:[A-Z][A-Z0-9]+|DPoP|mTLS|\d+(?:\.\d+)*|[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}ー]+)$/u.test(word)) return word;
+      return null;
+    });
+  return translated.includes(null) ? null : prefix + translated.join('');
 }
 
 const generic = /^(?:oauth[\d]*|jwt|jws|jwe|json|http|https|tls|uri|url|api|rfc\d*|ietf|bcp|token|accessToken|authorization|authentication|client|security|protocol|トークン|アクセストークン|認可|認証|認可リクエスト|クライアント認証|セキュリティ|プロトコル)$/i;
@@ -75,8 +88,11 @@ export function suggestions(title: string, abstract: string) {
   const short = plain.replace(/\bOAuth\b(?:\s+\d+(?:\.\d+)*)?/gi, '')
     .replace(/\s+/g, ' ').trim().replace(/^(?:the |for |: )| (?:for|of|with|using|by)$/gi, '')
     .replace(/^Authorization Framework: /i, '').trim();
-  const [subject, ...context] = short.split(/\s+for\s+/i);
-  const ja = [...context.reverse(), subject].map(japanese).join('向け');
+  const update = /^updates? to /i;
+  const [subject, ...context] = short.replace(update, '').split(/\s+for\s+/i);
+  const parts = [...context.reverse(), subject].map(japanese);
+  if (parts.includes(null)) return [...acronyms, short];
+  const ja = parts.join('向け') + (update.test(short) ? 'の更新' : '');
   const version = title.match(/\bOAuth\s+\d+(?:\.\d+)*/i)?.[0];
   if (version && /^(authorization framework|protocol)?$/i.test(short)) {
     return [...acronyms, version, version + (ja || '仕様')];
