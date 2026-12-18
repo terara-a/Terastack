@@ -90,7 +90,7 @@ function appendMnemonic(row, number) {
   const pairs = document.createElement('div');
   pairs.className = 'reading';
   const sounds = reading.split('・');
-  // Five-digit RFCs start with a single sound for 10.
+  // Group leading digits such as 10 or 100 under the first sound.
   const first = number.length - sounds.length + 1;
   const groups = [number.slice(0, first), ...number.slice(first)];
   sounds.forEach((sound, i) => {

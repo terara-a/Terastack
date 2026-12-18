@@ -72,13 +72,17 @@ test('published generated aliases identify only their intended active RFC', () =
   }
 });
 
-test('reviewed mnemonics have four sounds, grouping the leading 10 for five-digit RFCs', () => {
-  assert.ok(Object.keys(mnemonics).length >= 31);
+test('reviewed mnemonics group a leading 10 or 100 into a single sound', () => {
+  assert.ok(Object.keys(mnemonics).length >= 32);
   for (const [number, [reading, lead, rest]] of Object.entries(mnemonics)) {
     assert.match(number, /^(?:\d{4}|10\d{3})$/);
-    assert.match(reading, /^[^・]+(?:・[^・]+){3}$/);
+    const sounds = reading.split('・');
+    const prefix = sounds[0] === 'ひゃく' ? '100' : number.length === 5 ? '10' : number[0];
+    assert.ok(number.startsWith(prefix) && sounds.every(Boolean));
+    assert.equal(sounds.length, 1 + number.length - prefix.length);
     assert.ok(lead && rest);
   }
+  assert.equal(mnemonics['10092'][0], 'ひゃく・く・に');
   assert.equal(mnemonics['7523'][1], '７号にサイン');
   assert.match(mnemonics['7628'][2], /SASLでアクセストークン/);
   assert.match(mnemonics['8707'][2], /リソースインジケーター/);
