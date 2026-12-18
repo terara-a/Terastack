@@ -1,3 +1,4 @@
+import {crisis, encounter, outcome, dispatch} from './crisis.js';
 // A fictional, signed harbor-pass profile. All clocks are UTC, with no clock skew.
 export const days = [
   ['最初の郵便船', '灯送りの祭りまで、あと七日。灯台に届いた手紙は、祭りの夜に無線で読み上げられる。'],
@@ -6,17 +7,18 @@ export const days = [
   ['ふたつの桟橋', '貨物の受付を分離した。旅客用の宛先 gate が aud に含まれるか確認せよ。'],
   ['盗まれた鍵', '灯ノ浦の署名鍵 A1 が漏えい。署名が合っても旧鍵は無効。新しい鍵 A2 だけを認める。'],
   ['そっくりな券', '売店の引換券が紛れ込んだ。署名方式 alg と券種 typ も港の規定に照らすこと。'],
-  ['灯送りの夜', '今夜、灯台が島々の手紙を読み上げる。最終便が出るまで、すべての規則を守れ。']
+  ['灯送りの夜', '今夜、灯台が島々の手紙を読み上げる。最終便が出るまで、すべての規則を守れ。'],
+  ...crisis
 ];
 
 const people = {
-  mio: '配達員 ミオ', ren: '機関士 レン', suzu: '楽士 スズ',
+  press: '記者 ユイ', guard: '監察官 キリ', mio: '配達員 ミオ', ren: '機関士 レン', suzu: '楽士 スズ',
   gen: '船長 ゲン', noa: '通信士 ノア', kai: '行商人 カイ'
 };
 
 const hours = [9, 12, 17];
 export const total = days.length * hours.length;
-const finalDay = total - hours.length;
+const festival = 18;
 
 // Each override describes the document presented, never the correct decision.
 // Keep the actual choices, including mistakes, so later scenes can react to them.
@@ -54,8 +56,8 @@ function scene(day, history) {
     ];
     case 7: return [
       ['mio', '最後の一袋。父が読むの、今年が最後なんだ。古い券しかないけど、お願い。', {kid:'A1'}],
-      ['noa', history[finalDay] ? '旧鍵の券が通ったって警報が出た。灯台に連絡しに行くよ。' : 'ミオを発券所まで送ったよ。戻るまで放送を遅らせてみる。', {aud:['radio','gate']}],
-      history[finalDay]
+      ['noa', history[festival] ? '旧鍵の券が通ったって警報が出た。灯台に連絡しに行くよ。' : 'ミオを発券所まで送ったよ。戻るまで放送を遅らせてみる。', {aud:['radio','gate']}],
+      history[festival]
         ? ['gen', '警報で最終便が止まった。せめて貨物船で手紙だけでも運ばせてくれ。', {aud:'cargo'}]
         : ['mio', '走ったら間に合った！　今度の券、ちゃんと見て。', {nbf:17}]
     ];
@@ -66,7 +68,7 @@ export function visitor(history) {
   if (history.length >= total) return null;
   const day = Math.floor(history.length / hours.length) + 1;
   const slot = history.length % hours.length;
-  const [id, line, fields = {}] = scene(day, history)[slot];
+  const [id, line, fields = {}] = day <= 7 ? scene(day, history)[slot] : encounter(history);
   const at = hour => Date.UTC(2037, 6, day, hour) / 1000;
   const iss = fields.iss ?? 'akari';
   const header = {
@@ -77,7 +79,7 @@ export function visitor(history) {
     iss, sub:id, aud:fields.aud ?? 'gate', nbf:at(fields.nbf ?? 6), exp:at(fields.exp ?? 20)
   };
   return {day, slot, now:at(hours[slot]), id, name:people[id], line, header, payload,
-    signature:header.alg === 'ES256' ? fields.signature ?? true : null};
+    originalAudience:fields.originalAudience, signature:header.alg === 'ES256' ? fields.signature ?? true : null};
 }
 
 export const clock = seconds => new Date(seconds * 1000).toISOString().slice(11, 16);
@@ -106,7 +108,7 @@ export function checks({day, now, header, payload, signature}) {
     '凪島（nagi）の発行は停止中です。署名が合っても発行者が対象外です。');
   if (day >= 4) add('aud', '宛先', targets.join(', '), 'gate を含む', targets.includes('gate'),
     '宛先に旅客用の gate がありません。貨物用の券はこの窓口では使えません。');
-  if (day >= 5) add('kid', '鍵の識別子', kid, 'A2 のみ', kid === 'A2',
+  if (day >= 5) add('kid', '灯ノ浦の鍵', kid, 'A2 のみ', iss !== 'akari' || kid === 'A2',
     'A1 は漏えいした旧鍵です。署名が一致しても、信頼できる鍵でなければ通せません。');
   if (day >= 6) {
     add('typ', '券種', typ, 'pass+jwt のみ', typ === 'pass+jwt',
@@ -125,19 +127,34 @@ export function judge(person) {
   return {allow:true, field:null, reason};
 }
 
-export function records(history) {
+export function records(history, assessments = []) {
   return history.map((granted, i) => {
     const person = visitor(history.slice(0, i));
     const result = judge(person);
-    return {...result, granted, person, correct:granted === result.allow};
+    const assessment = assessments[i] ?? null;
+    return {...result, granted, person, assessment, correct:assessment === result.allow};
   });
 }
 
-export function ending(history, skipped = []) {
-  const [oldPass, radio, lastPass] = history.slice(finalDay);
+export function festivalResult(history) {
+  const [oldPass, radio, lastPass] = history.slice(festival);
   if (oldPass) return ['止まった汽笛', '旧鍵の使用を検知し、旅客便は運休。ミオと父は、海を挟んで同じ灯りを見つめていた。'];
   if (!lastPass) return ['届かなかった一袋', '新しい券を手にしたミオは桟橋に残された。最後の一袋は、来年の祭りまで郵便局で眠る。'];
   if (!radio) return ['ふたりだけの放送', '通信士は放送室に戻れなかった。静かな灯台で、父はミオひとりのために手紙を読んだ。'];
-  if (!skipped.some(Boolean) && records(history).every(item => item.correct)) return ['七つの灯り', '七つの島に、灯台守の声が届いた。最後の一通はミオからだ。「お父さん、おつかれさま。来年は私が読むよ」'];
+  if (records(history.slice(0,21)).every(item => item.granted === item.allow)) return ['七つの灯り', '七つの島に、灯台守の声が届いた。最後の一通はミオからだ。「お父さん、おつかれさま。来年は私が読むよ」'];
   return ['霧の向こうの声', '無線に混じったのは灯台守の笑い声。最後の一袋は間に合った。翌朝、窓口にミオからの礼状が届いた。'];
+}
+
+export function newspaper(history) {
+  const start = history.length - history.length % hours.length;
+  const previous = history.slice(0,start);
+  if (start === 21) return festivalResult(previous).join('　');
+  const log = records(previous);
+  const headline = dispatch(previous, log);
+  const breach = log.slice(-3).find(item => item.granted && !item.allow);
+  return [headline, breach && breach.person.name + ' が無効な券で通過。港湾局が調査中。'].filter(Boolean).join('　');
+}
+
+export function ending(history) {
+  return outcome(history, records(history));
 }
