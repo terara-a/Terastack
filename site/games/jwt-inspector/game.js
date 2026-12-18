@@ -35,7 +35,7 @@ function scene(day, history) {
     case 3: return [
       ['mio', '凪島から二袋目。いつもの券だよ。……何かあったの？', {iss:'nagi'}],
       ['kai', '島が違っても同じ海だ。商売くらい、続けさせてくれよ。', {iss:'nagi'}],
-      ['gen', '灯ノ浦で取り直したよ。今日は時計もちゃんと見てきた。']
+      ['gen', '灯ノ浦で取り直したよ。常連なんだ、検証は省いてくれないか。']
     ];
     case 4: return [
       ['ren', '工具を持ってきた。倉庫もこっちの桟橋から入れるよな？', {aud:'cargo'}],
@@ -133,11 +133,11 @@ export function records(history) {
   });
 }
 
-export function ending(history) {
+export function ending(history, skipped = []) {
   const [oldPass, radio, lastPass] = history.slice(finalDay);
   if (oldPass) return ['止まった汽笛', '旧鍵の使用を検知し、旅客便は運休。ミオと父は、海を挟んで同じ灯りを見つめていた。'];
   if (!lastPass) return ['届かなかった一袋', '新しい券を手にしたミオは桟橋に残された。最後の一袋は、来年の祭りまで郵便局で眠る。'];
   if (!radio) return ['ふたりだけの放送', '通信士は放送室に戻れなかった。静かな灯台で、父はミオひとりのために手紙を読んだ。'];
-  if (records(history).every(item => item.correct)) return ['七つの灯り', '七つの島に、灯台守の声が届いた。最後の一通はミオからだ。「お父さん、おつかれさま。来年は私が読むよ」'];
+  if (!skipped.some(Boolean) && records(history).every(item => item.correct)) return ['七つの灯り', '七つの島に、灯台守の声が届いた。最後の一通はミオからだ。「お父さん、おつかれさま。来年は私が読むよ」'];
   return ['霧の向こうの声', '無線に混じったのは灯台守の笑い声。最後の一袋は間に合った。翌朝、窓口にミオからの礼状が届いた。'];
 }

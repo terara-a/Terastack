@@ -1,3 +1,4 @@
+import {decode, issue, ledger, verify} from '../site/games/jwt-inspector/tokens.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {checks, clock, days, ending, judge as inspect, records, total, visitor} from '../site/games/jwt-inspector/game.js';
@@ -144,4 +145,29 @@ test('JWT choices change dialogue, the last visitor, the review record and five 
   assert.ok(last.correct);
   assert.deepEqual([perfect, change(0), stopped, change(19), change(20)].map(play => ending(play)[0]),
     ['七つの灯り','霧の向こうの声','止まった汽笛','ふたりだけの放送','届かなかった一袋']);
+});
+
+test('JWT tickets verify only with the selected key, independently of policy and trust', async () => {
+  for (const [i, allowed] of perfect.entries()) {
+    const person = visitor(perfect.slice(0,i));
+    const token = await issue(person);
+    const {header,payload} = decode(token);
+    assert.deepEqual({header,payload}, {header:person.header,payload:person.payload});
+    const selected = payload.iss + '/' + header.kid;
+    const result = await verify(token,selected,person.day);
+    if (header.alg === 'RS256') {
+      assert.equal(result.valid, undefined);
+      assert.equal(result.checked, false);
+      continue;
+    }
+    assert.equal(result.checked,true);
+    assert.equal(result.valid,person.signature);
+    if (allowed) assert.ok(result.valid);
+    const wrong = await verify(token,selected === 'akari/A1' ? 'nagi/N1' : 'akari/A1',person.day);
+    assert.equal(wrong.valid,false);
+    assert.equal(wrong.checked,false);
+  }
+  assert.equal(ledger(4)[0][2], '有効');
+  assert.equal(ledger(5)[0][2], '失効');
+  assert.notEqual(ending(perfect,[true])[0],ending(perfect)[0]);
 });
