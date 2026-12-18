@@ -3,6 +3,9 @@ import {visitor, days, checks, judge, clock, records, newspaper, ending, total} 
 
 import {ledger, issue, decode, verify} from './tokens.js';
 
+import {slip, passage, restoreItem, inspectPass, boardingReceipt} from './passage.js';
+
+let item = 'none';
 const key = 'terastack.jwt-inspector.v3';
 let assessments = [];
 let token, checked;
@@ -13,6 +16,7 @@ try {
   const previous = Array.isArray(saved) ? saved : saved?.choices;
   if (Array.isArray(previous) && previous.length <= total && previous.every(x => typeof x === 'boolean')) {
     choices = previous;
+    item = restoreItem(choices.length, saved.item);
     assessments = choices.map((_,i) => typeof saved.assessments?.[i] === 'boolean' ? saved.assessments[i] : null);
     skipped = choices.map((_,i) => Array.isArray(saved.skipped) && saved.skipped[i] === true);
   }
@@ -22,7 +26,7 @@ try {
 
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify({choices, skipped, assessments}));
+    localStorage.setItem(key, JSON.stringify({choices, skipped, assessments, item}));
     $('warning').hidden = true;
   } catch {
     $('warning').hidden = false;
@@ -30,9 +34,9 @@ function save() {
 }
 
 function showSection(id) {
-  for (const section of ['intro', 'desk', 'end']) $(section).hidden = section !== id;
+  for (const section of ['intro', 'event', 'desk', 'end']) $(section).hidden = section !== id;
   $('port').classList.toggle('compact', id === 'desk');
-  $('port').classList.toggle('night', id === 'end');
+  $('port').classList.toggle('night', id === 'end' || (id === 'event' && choices.length === total));
 }
 
 function updateScore() {
@@ -82,7 +86,37 @@ $('verify').onclick = async () => {
   }
 };
 
+$('slip').textContent = slip;
+$('read-slip').onclick = () => {
+  $('unreadable').textContent = '読み取り失敗。JWT の区切りがありません。この文字列だけでは用途が分かりません。';
+};
+
+function showEvent(event) {
+  showSection('event');
+  $('when').textContent = event.when;
+  $('event-title').textContent = event.title;
+  $('story').textContent = event.story;
+  $('paper-slip').textContent = slip;
+  $('options').replaceChildren(...event.options.map(([label,state]) => {
+    const button = element('button', label);
+    button.onclick = () => {
+      if (state === 'used') {
+        const result = inspectPass(slip, choices.length, item);
+        if (!result.active || result.scope !== 'ferry:board') return;
+      }
+      item = state;
+      save();
+      present();
+    };
+    return button;
+  }));
+  $('event-title').focus();
+  $('event').scrollIntoView({block:'nearest'});
+}
+
 async function present() {
+  const event = passage(choices.length, item);
+  if (event) return showEvent(event);
   if (choices.length === total) return finish();
   const person = visitor(choices);
   const [title, news] = days[person.day - 1];
@@ -94,7 +128,12 @@ async function present() {
   updateScore();
   $('face').setAttribute('href', './crew.svg#' + person.id);
   $('name').textContent = person.name;
-  $('quote').textContent = '「' + person.line + '」';
+  const hint = item === 'kept' && person.day === 11 && person.id === 'gen'
+    ? '……紙片を持ってるのか？　国境が閉じる夜、桟橋の奥に時刻表にない船が来るぞ。' : '';
+  $('quote').textContent = '「' + person.line + hint + '」';
+  $('bag').hidden = item !== 'held' && item !== 'kept';
+  $('bag').open = false;
+  $('unreadable').textContent = '';
   $('clock').textContent = clock(person.now);
   const headline = newspaper(choices);
   $('press').hidden = !headline;
@@ -149,7 +188,10 @@ function decide(allow) {
 
 function finish() {
   showSection('end');
-  const [title, text] = ending(choices);
+  const [title, text] = ending(choices, item);
+  $('terminal').hidden = item !== 'used';
+  $('terminal').open = false;
+  $('receipt').textContent = item === 'used' ? JSON.stringify(boardingReceipt, null, 2) : '';
   $('ending').textContent = title;
   $('epilogue').textContent = text;
   const log = records(choices, assessments);
@@ -170,6 +212,7 @@ function finish() {
 }
 
 function reset() {
+  item = 'none';
   choices = [];
   assessments = [];
   skipped = [];
@@ -179,7 +222,7 @@ function reset() {
 
 if (choices.length) {
   $('resume').textContent = 'このブラウザで ' + choices.length + ' / ' + total + ' 人を審査済み';
-  $('start').textContent = choices.length === total ? '結末を見る →' : '勤務を再開する →';
+  $('start').textContent = choices.length === total && !passage(total,item) ? '結末を見る →' : '勤務を再開する →';
   $('reset').hidden = false;
 }
 $('start').disabled = false;

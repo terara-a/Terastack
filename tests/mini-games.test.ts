@@ -1,3 +1,4 @@
+import {slip, passage, restoreItem, inspectPass} from '../site/games/jwt-inspector/passage.js';
 import {decode, issue, ledger, verify} from '../site/games/jwt-inspector/tokens.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -203,4 +204,31 @@ test('the uprising needs a network, the altered ticket and a working transmitter
   const original = Buffer.from(JSON.stringify({...decode(token).payload,aud:'cargo'})).toString('base64url');
   assert.equal((await verify(token,'akari/A2',14)).valid,false);
   assert.equal((await verify([header,original,proof].join('.'),'akari/A2',14)).valid,true);
+});
+
+test('hidden ferry requires keeping the slip through the search and choosing to board', () => {
+  assert.ok(!slip.includes('.'));
+  assert.deepEqual(passage(11,'none')?.options.map(option => option[1]), ['held','refused']);
+  assert.deepEqual(passage(21,'held')?.options.map(option => option[1]), ['surrendered','kept']);
+  assert.deepEqual(passage(total,'kept')?.options.map(option => option[1]), ['stayed','used']);
+  for (const state of ['none','refused','surrendered','stayed','used']) {
+    assert.equal(passage(total,state), null);
+    assert.equal(inspectPass(slip,total,state).active, false);
+    if (state !== 'used') assert.deepEqual(ending(perfect,state), ending(perfect));
+  }
+  assert.equal(passage(21,'refused'),null);
+  assert.equal(inspectPass(slip,total-1,'kept').active,false);
+  assert.equal(inspectPass(slip+'x',total,'kept').active,false);
+  assert.deepEqual(inspectPass(slip,total,'kept'),{active:true,scope:'ferry:board'});
+  assert.equal(ending(perfect,'used')[0], '地図にない島');
+});
+
+test('slip saves restore only states consistent with the shift', () => {
+  for (let count = 0; count <= total; count++) {
+    assert.equal(restoreItem(count,undefined), 'none');
+    assert.equal(restoreItem(count,'unknown'), 'none');
+    assert.equal(restoreItem(count,'held'), count >= 11 && count <= 21 ? 'held' : 'none');
+    assert.equal(restoreItem(count,'kept'), count >= 21 ? 'kept' : 'none');
+    assert.equal(restoreItem(count,'used'), count === total ? 'used' : 'none');
+  }
 });

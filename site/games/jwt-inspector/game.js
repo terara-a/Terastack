@@ -155,6 +155,9 @@ export function newspaper(history) {
   return [headline, breach && breach.person.name + ' が無効な券で通過。港湾局が調査中。'].filter(Boolean).join('　');
 }
 
-export function ending(history) {
+export function ending(history, item = 'none') {
+  if (history.length === total && item === 'used') {
+    return ['地図にない島', '端末に「乗船許可」の文字が灯った。夜明け、迎えてくれたのはミオだった。「ここは、どちらの旗も選ばなかった人たちの島。今度は私があなたを通す番ね」。桟橋の先では、七島の船乗りが新しい海図を描いていた。'];
+  }
   return outcome(history, records(history));
 }

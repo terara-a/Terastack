@@ -38,11 +38,24 @@
   </div>
 </section>
 <p id="warning" role="status" hidden>進行状況を保存できません。このまま遊べますが、ページを閉じると今回の続きから再開できません。</p>
+<section class="paper" id="event" hidden>
+  <p class="kicker" id="when"></p>
+  <h2 id="event-title" tabindex="-1" aria-describedby="story"></h2>
+  <p id="story"></p>
+  <code id="paper-slip"></code>
+  <div id="options"></div>
+</section>
 <section id="desk" hidden>
   <div id="shift" tabindex="-1">
     <h2><span id="day"></span> <span id="headline"></span></h2>
     <div class="progress"><span id="position"></span><span id="score"></span></div>
   </div>
+  <details id="bag" hidden>
+    <summary>持ち物　／　ミオの紙片</summary>
+    <code id="slip"></code>
+    <button id="read-slip">JWT としてデコードする</button>
+    <p id="unreadable" role="status"></p>
+  </details>
   <div class="counter">
     <div class="left">
       <div class="notice">
@@ -103,6 +116,12 @@
   <p class="kicker">国境閉鎖　／　勤務終了</p>
   <h2 id="ending" tabindex="-1" aria-describedby="epilogue"></h2>
   <p id="epilogue"></p>
+  <details id="terminal" hidden>
+    <summary>船の端末に残った照会記録</summary>
+    <pre id="receipt"></pre>
+    <p>紙片はオペークアクセストークンでした。端末は文字列を発行元に照会して、有効性と乗船権限を確認しました。このゲームでは照会をブラウザ内で再現しています。</p>
+    <a href="https://www.rfc-editor.org/rfc/rfc7662" target="_blank" rel="noopener">Token Introspection（RFC 7662）↗</a>
+  </details>
   <p id="stats"></p>
   <details id="journal">
     <summary id="log-title"></summary>
