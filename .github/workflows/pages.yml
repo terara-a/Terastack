@@ -10,7 +10,12 @@ concurrency:
   group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deployment' }}
   cancel-in-progress: true
 jobs:
+  android:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/android-nfc.yml
   build:
+    needs: android
+    if: "!cancelled() && (needs.android.result == 'success' || needs.android.result == 'skipped')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,8 +25,19 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run test:pages
       - run: npm run build:pages
+      - uses: actions/download-artifact@v4
+        if: needs.android.result == 'success'
+        with:
+          name: Terastack-NFC-debug
+          path: nfc-apk
+      - name: Package Android download for Pages
+        if: needs.android.result == 'success'
+        working-directory: nfc-apk
+        run: |
+          sha256sum --check SHA256SUMS
+          zip ../dist/samples/web-nfc/Terastack-NFC-debug.zip Terastack-NFC-debug.apk SHA256SUMS
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: needs.android.result == 'success'
         with:
           path: dist
   deploy:
