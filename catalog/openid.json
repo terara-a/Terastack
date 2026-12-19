@@ -446,7 +446,7 @@
     },
     "openid-connect-eap-acr-values-1_0": {
       "changedAt": "2026-11-13T02:47:40Z",
-      "checkedAt": "2026-12-14T10:07:03Z",
+      "checkedAt": "2026-12-19T01:28:58Z",
       "etag": "\"f169-637ad0c83c409\"",
       "lastModified": "Mon, 16 Jun 2025 09:30:39 GMT",
       "listed": true,
@@ -471,7 +471,7 @@
     },
     "openid-connect-frontchannel-1_0": {
       "changedAt": "2026-11-13T02:47:48Z",
-      "checkedAt": "2026-12-14T10:07:09Z",
+      "checkedAt": "2026-12-19T01:29:06Z",
       "etag": "\"a943-5e87f8a387640\"",
       "lastModified": "Mon, 12 Sep 2022 19:02:41 GMT",
       "listed": true,
@@ -483,7 +483,7 @@
     },
     "openid-connect-migration-1_0": {
       "changedAt": "2026-11-13T02:47:57Z",
-      "checkedAt": "2026-12-14T10:07:15Z",
+      "checkedAt": "2026-12-19T01:29:13Z",
       "etag": "\"be19-513df3ab309c0\"",
       "lastModified": "Thu, 16 Apr 2015 22:46:07 GMT",
       "listed": true,
@@ -495,7 +495,7 @@
     },
     "openid-connect-modrna-authentication-1_0": {
       "changedAt": "2026-11-14T02:34:00Z",
-      "checkedAt": "2026-12-14T10:07:25Z",
+      "checkedAt": "2026-12-19T01:29:21Z",
       "etag": "\"a3f9-54a1aa48f1980\"",
       "lastModified": "Tue, 07 Mar 2017 02:19:34 GMT",
       "listed": true,
@@ -507,7 +507,7 @@
     },
     "openid-connect-modrna-authentication-1_0-ID1": {
       "changedAt": "2026-11-14T02:34:06Z",
-      "checkedAt": "2026-12-14T10:07:30Z",
+      "checkedAt": "2026-12-19T01:29:30Z",
       "etag": "\"a3f9-54a1aa48f1980\"",
       "lastModified": "Tue, 07 Mar 2017 02:19:34 GMT",
       "listed": true,
@@ -519,7 +519,7 @@
     },
     "openid-connect-native-sso-1_0": {
       "changedAt": "2026-11-14T02:34:12Z",
-      "checkedAt": "2026-12-14T10:07:39Z",
+      "checkedAt": "2026-12-19T01:29:39Z",
       "etag": "\"18445-62bdb480e68c0\"",
       "lastModified": "Thu, 16 Jan 2025 23:37:47 GMT",
       "listed": true,
@@ -531,7 +531,7 @@
     },
     "openid-connect-native-sso-1_0-ID2": {
       "changedAt": "2026-11-14T02:34:19Z",
-      "checkedAt": "2026-12-14T10:07:46Z",
+      "checkedAt": "2026-12-19T01:29:48Z",
       "etag": "\"18445-64160f2887523\"",
       "lastModified": "Fri, 17 Oct 2025 20:55:01 GMT",
       "listed": true,
@@ -543,7 +543,7 @@
     },
     "openid-connect-prompt-create-1_0": {
       "changedAt": "2026-11-14T02:34:26Z",
-      "checkedAt": "2026-12-14T10:07:53Z",
+      "checkedAt": "2026-12-19T01:29:54Z",
       "etag": "\"cb04-5eee1369f11c0\"",
       "lastModified": "Sat, 03 Dec 2022 00:05:35 GMT",
       "listed": true,
@@ -555,7 +555,7 @@
     },
     "openid-connect-registration-1_0": {
       "changedAt": "2026-11-14T02:34:35Z",
-      "checkedAt": "2026-12-15T16:07:49Z",
+      "checkedAt": "2026-12-19T01:30:01Z",
       "etag": "\"1ac3e-60c9a2fefb740\"",
       "lastModified": "Sat, 16 Dec 2023 05:57:09 GMT",
       "listed": true,
@@ -567,7 +567,7 @@
     },
     "openid-connect-rp-metadata-choices-1_0-final": {
       "changedAt": "2026-11-14T02:34:42Z",
-      "checkedAt": "2026-12-15T16:07:58Z",
+      "checkedAt": "2026-12-19T01:30:11Z",
       "etag": "\"17f29-64dde1e22e020\"",
       "lastModified": "Wed, 25 Mar 2026 19:17:23 GMT",
       "listed": true,
@@ -579,7 +579,7 @@
     },
     "openid-connect-rpinitiated-1_0": {
       "changedAt": "2026-11-14T02:34:51Z",
-      "checkedAt": "2026-12-15T16:08:05Z",
+      "checkedAt": "2026-12-19T01:30:20Z",
       "etag": "\"b87f-5e87f8c5dc740\"",
       "lastModified": "Mon, 12 Sep 2022 19:03:17 GMT",
       "listed": true,
@@ -591,7 +591,7 @@
     },
     "openid-connect-self-issued-v2-1_0": {
       "changedAt": "2026-11-14T02:35:00Z",
-      "checkedAt": "2026-12-15T16:08:14Z",
+      "checkedAt": "2026-12-19T01:30:29Z",
       "etag": "\"2f11d-60b61408d4fc0\"",
       "lastModified": "Thu, 30 Nov 2023 16:36:23 GMT",
       "listed": true,
@@ -603,7 +603,7 @@
     },
     "openid-connect-self-issued-v2-1_0-ID1": {
       "changedAt": "2026-11-14T02:35:09Z",
-      "checkedAt": "2026-12-15T16:08:19Z",
+      "checkedAt": "2026-12-19T01:30:35Z",
       "etag": "\"299ea-5d6ab36d16ec0\"",
       "lastModified": "Fri, 28 Jan 2022 21:35:31 GMT",
       "listed": true,
@@ -615,7 +615,7 @@
     },
     "openid-connect-session-1_0": {
       "changedAt": "2026-11-14T02:35:14Z",
-      "checkedAt": "2026-12-15T16:08:25Z",
+      "checkedAt": "2026-12-19T01:30:45Z",
       "etag": "\"c605-5e87f80443e80\"",
       "lastModified": "Mon, 12 Sep 2022 18:59:54 GMT",
       "listed": true,
@@ -627,7 +627,7 @@
     },
     "openid-connect-token-bound-authentication-1_0": {
       "changedAt": "2026-11-14T02:35:24Z",
-      "checkedAt": "2026-12-15T16:08:31Z",
+      "checkedAt": "2026-12-19T01:30:54Z",
       "etag": "\"109b6-57fa21c03e4c0\"",
       "lastModified": "Thu, 17 Jan 2019 07:11:55 GMT",
       "listed": true,
@@ -639,7 +639,7 @@
     },
     "openid-connect-token-bound-authentication-1_0-ID1": {
       "changedAt": "2026-11-14T02:35:33Z",
-      "checkedAt": "2026-12-15T16:08:41Z",
+      "checkedAt": "2026-12-19T01:31:03Z",
       "etag": "\"109b6-57fa21c03e4c0\"",
       "lastModified": "Thu, 17 Jan 2019 07:11:55 GMT",
       "listed": true,
@@ -651,7 +651,7 @@
     },
     "openid-connect-unmet-authentication-requirements-1_0": {
       "changedAt": "2026-11-14T02:35:42Z",
-      "checkedAt": "2026-12-15T16:08:49Z",
+      "checkedAt": "2026-12-19T01:31:12Z",
       "etag": "\"a971-5e8479368e340\"",
       "lastModified": "Sat, 10 Sep 2022 00:16:37 GMT",
       "listed": true,
@@ -663,7 +663,7 @@
     },
     "openid-connect-user-questioning-api-1_0": {
       "changedAt": "2026-11-14T02:35:49Z",
-      "checkedAt": "2026-12-15T16:08:57Z",
+      "checkedAt": "2026-12-19T01:31:18Z",
       "etag": "\"15498-5b2a7c622b840\"",
       "lastModified": "Tue, 27 Oct 2020 14:22:17 GMT",
       "listed": true,
@@ -675,7 +675,7 @@
     },
     "openid-connect-user-questioning-api-1_0-ID2": {
       "changedAt": "2026-11-14T02:35:55Z",
-      "checkedAt": "2026-12-15T16:09:05Z",
+      "checkedAt": "2026-12-19T01:31:24Z",
       "etag": "\"15498-5b2a7c622b840\"",
       "lastModified": "Tue, 27 Oct 2020 14:22:17 GMT",
       "listed": true,
@@ -687,7 +687,7 @@
     },
     "openid-federation-1_0": {
       "changedAt": "2026-11-14T02:36:04Z",
-      "checkedAt": "2026-12-15T16:09:11Z",
+      "checkedAt": "2026-12-19T01:31:30Z",
       "etag": "\"bef5b-64b0745b26a09\"",
       "lastModified": "Tue, 17 Feb 2026 16:07:46 GMT",
       "listed": true,
@@ -1058,7 +1058,7 @@
       "url": "https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0-final.html"
     }
   },
-  "lastSuccess": "2026-12-18T01:38:21Z",
+  "lastSuccess": "2026-12-19T01:31:30Z",
   "listing": {},
   "listingParserVersion": 2,
   "version": 1
