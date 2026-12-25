@@ -1,4 +1,5 @@
 import {bytes,b64,unb64,keyPair,publicCose,importCose,issueCwt,verifyCwt,tokenHash,encodeKey,decodeKey,sign,verify,proofBytes} from './cwt.js';
+import {ObserveRegistry,WATER_PATH,waterStatus,parseObserveResponse} from './observe.js';
 const clock=()=>Math.floor(Date.now()/1000);
 const paths=['/light','/water','/feeder'];
 const scopes=['read','read write'];
@@ -53,6 +54,7 @@ export class ResourceServer {
   syncCount=0;
   constructor(key,{now=clock,issuer='terastack-as',audience='virtual-home'}={}) {
     this.#key=key;this.now=now;this.issuer=issuer;this.audience=audience;
+    this.observers=new ObserveRegistry({now,authorized:hash=>!!this.#valid(hash),status:()=>waterStatus(this.state.water)});
   }
   get revokedCount(){return this.#revoked.size}
   // Full-set snapshot from a trusted AS link. Retain learned hashes for the lab session.
@@ -61,6 +63,7 @@ export class ResourceServer {
     for(const h of fullSet){this.#revoked.add(h);this.#tokens.delete(h)}
     for(const [n,c] of this.#challenges) if(this.#revoked.has(c.hash))this.#challenges.delete(n);
     this.syncCount++;
+    this.observers.update();
   }
   async accept(token) {
     try {
@@ -87,7 +90,11 @@ export class ResourceServer {
     const nonce=b64(bytes(24)); this.#challenges.set(nonce,{hash,until:this.now()+30});
     return {code:'2.05',nonce};
   }
-  async request({hash,nonce,method,path,value,proof}) {
+  setWater(water) {
+    if(!Number.isFinite(water)||water<0||water>3.5)throw Error('Invalid water amount');
+    const changed=this.state.water!==water;this.state.water=water;this.observers.update(changed);
+  }
+  async request({hash,nonce,method,path,value,proof},context={}) {
     const t=this.#valid(hash);
     if(!t)return denied('4.01','Token missing, expired or revoked');
     const challenge=this.#challenges.get(nonce);
@@ -97,11 +104,17 @@ export class ResourceServer {
       if (!await verify(t.key,unb64(proof),proofBytes(hash,nonce,method,path,value)))throw Error();
     }catch{return denied('4.01','Proof of possession failed')}
     if(!this.#valid(hash))return denied('4.01','Token expired or revoked');
+    if(path===WATER_PATH && method==='GET'){
+      try {
+        const packet=this.observers.handle({peer:context.peer,send:context.send,hash,packet:value});
+        return {code:parseObserveResponse(packet).code,packet};
+      }catch{return denied('4.00','Invalid Observe request')}
+    }
     if(!paths.includes(path))return denied('4.04','Unknown resource');
     if(method==='GET')return {code:'2.05',state:{...this.state}};
     if(method!=='PUT'||t.scope!=='read write')return denied('4.03','Insufficient scope');
     if(path==='/light' && typeof value==='boolean')this.state.light=value;
-    else if(path==='/water' && value==='refill')this.state.water=3.5;
+    else if(path==='/water' && value==='refill')this.setWater(3.5);
     else if(path==='/feeder' && value==='feed' && this.state.food>=10){this.state.food-=10;this.state.feedings++}
     else return denied('4.00','Invalid operation');
     return {code:'2.04',state:{...this.state}};
@@ -132,14 +145,14 @@ export class AceClient {
 export async function createLab(options={}) {
   const as=new AuthorizationServer(await keyPair(),options);
   const rs=new ResourceServer(as.verificationKey,options);
-  const call=async (id,operation,data)=>{
+  const call=async (id,operation,data,send)=>{
     try {
       switch(operation){
         case 'register': await as.register(id,data.key);return {code:'2.01'};
         case 'token': return await as.issue(id,data.scope,data.ttl);
         case 'authz-info': return await rs.accept(data.token);
         case 'challenge': return rs.challenge(data.hash);
-        case 'resource': return await rs.request(data);
+        case 'resource': return await rs.request(data,{peer:id,send});
         default: return denied('4.04','Unknown endpoint');
       }
     }catch(e){return denied('4.01',e.message)}

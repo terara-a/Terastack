@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {createLab,AceClient,ResourceServer} from '../site/samples/ace-oauth/protocol/ace.js';
 import {keyPair,tokenHash,b64,unb64,verifyCwt} from '../site/samples/ace-oauth/protocol/cwt.js';
 import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readFile,access} from 'node:fs/promises';
+import {observeToken,observeRequest,parseObserveRequest,parseObserveResponse,WATER_PATH,isNewerObserve} from '../site/samples/ace-oauth/protocol/observe.js';
 async function setup(scope='read write',ttl=300) {
   let seconds=1000;
   const lab=await createLab({now:()=>seconds});
@@ -82,12 +83,100 @@ test('virtual resources only, and no introspection endpoint',async()=>{
   assert.equal((await c.operate('PUT','/water','refill')).state.water,3.5);
   assert.equal((await lab.call('android-1','introspect',{})).code,'4.04');
 });
-test('sample entry points use local bundles; APK has network permission only',async()=>{
+test('sample entry points use local bundles; APK has network and notification permissions',async()=>{
   const manifest=await readFile('mobile/ace/android/app/src/main/AndroidManifest.xml','utf8');
   assert.match(manifest,/android.permission.INTERNET/);
   assert.doesNotMatch(manifest,/android.permission.(NFC|CAMERA|RECORD_AUDIO)/);
-  for(const [file,bundle] of [['index.html','lab.bundle.js'],['client.html','client.bundle.js']]){
-    const html=await readFile('site/samples/ace-oauth/'+file,'utf8');
-    assert.ok(html.includes(bundle));assert.match(html,/script-src 'self'/);
-  }
+  assert.match(manifest,/android.permission.POST_NOTIFICATIONS/);
+  const html=await readFile('site/samples/ace-oauth/index.html','utf8');
+  assert.ok(html.includes('lab.bundle.js'));assert.match(html,/script-src 'self'/);
+  assert.doesNotMatch(html,/local-client|client\.html/);
+  await assert.rejects(access('site/samples/ace-oauth/client.html'));
+});
+
+async function observeSetup(ttl=300) {
+  let now=1000;
+  const events=[];
+  const lab=await createLab({now:()=>now});
+  const call=(op,data)=>lab.call('android-1',op,data,packet=>events.push(parseObserveResponse(packet)));
+  const c=new AceClient(await keyPair(),call);
+  await call('register',{key:await c.publicKey()});
+  await c.issue('read',ttl);await c.present();
+  const token=observeToken();
+  const subscribe=()=>c.operate('GET',WATER_PATH,observeRequest(token));
+  return {lab,c,token,subscribe,events,advance:n=>{now+=n;lab.rs.observers.update()}};
+}
+test('CoAP Observe encodes RFC 7252 header, GET, Token and Observe option 0/1',()=>{
+  const token=b64(new Uint8Array(8));
+  const packet=observeRequest(token);
+  const raw=unb64(packet);
+  assert.deepEqual([...raw.slice(0,2)],[0x58,1]); // NON, GET
+  assert.equal(raw[12],0x60); // Observe with empty value (0)
+  assert.equal(raw[13],0x55); // Uri-Path delta 5, length 5
+  assert.deepEqual(parseObserveRequest(packet),{token,register:true});
+  assert.deepEqual(parseObserveRequest(observeRequest(token,false)),{token,register:false});
+  assert.throws(()=>parseObserveRequest(b64(raw.slice(0,-1))));
+});
+test('read-only subscription initial state, low-water push and heartbeat work with AS offline',async()=>{
+  const {lab,subscribe,events,advance,token}=await observeSetup();
+  const initial=parseObserveResponse((await subscribe()).packet);
+  assert.equal(initial.token,token);assert.equal(initial.sequence,0);assert.equal(initial.status.low,false);
+  lab.as.online=false;
+  lab.rs.setWater(.6);
+  assert.deepEqual(events[0].status,{remaining_ml:600,low:true});
+  assert.equal(events[0].sequence,1);
+  lab.rs.setWater(.6);assert.equal(events.length,1);
+  advance(15);assert.equal(events[1].sequence,2);
+  assert.equal(events[1].maxAge,30);
+});
+test('TRL sync sends final unauthorized without Observe then no further notifications',async()=>{
+  const {lab,subscribe,events,token}=await observeSetup();
+  await subscribe();lab.as.revokeDevice('android-1');
+  lab.rs.setWater(.6);assert.equal(events[0].status.low,true);
+  lab.sync();assert.deepEqual(events[1],{token,code:'4.01'});
+  assert.equal(lab.rs.observers.size,0);
+  lab.rs.setWater(.3);assert.equal(events.length,2);
+  assert.equal((await subscribe()).code,'4.01');
+});
+test('token expiry stops even without water changes, cancel stops, disconnect removes',async()=>{
+  const {lab,c,subscribe,events,advance,token}=await observeSetup(10);
+  await subscribe();advance(10);assert.equal(events[0].code,'4.01');
+  assert.equal(lab.rs.observers.size,0);
+  const second=await observeSetup();
+  await second.subscribe();
+  const cancelled=parseObserveResponse((await second.c.operate('GET',WATER_PATH,observeRequest(second.token,false))).packet);
+  assert.equal(cancelled.sequence,null);assert.equal(second.lab.rs.observers.size,0);
+  await second.subscribe();second.lab.rs.observers.disconnect('android-1');
+  second.lab.rs.setWater(.1);assert.equal(second.events.length,0);
+});
+test('invalid PoP, replay and unauthorized subscribe do not register observers',async()=>{
+  const {lab,c,token}=await observeSetup();
+  const req=await c.prepare('GET',WATER_PATH,observeRequest(token));
+  const bad=await lab.call('android-1','resource',{...req,value:observeRequest(observeToken())},()=>{});
+  assert.equal(bad.code,'4.01');assert.equal(lab.rs.observers.size,0);
+  assert.equal((await lab.call('android-1','resource',req,()=>{})).code,'4.01');
+  assert.equal(lab.rs.observers.size,0);
+  assert.equal((await lab.call('unregistered','resource',{hash:'bad'},()=>{})).code,'4.01');
+});
+test('serial arithmetic handles wrap, duplicates and stale sequence',()=>{
+  assert.equal(isNewerObserve(0xffffff,0,1),true);
+  assert.equal(isNewerObserve(1,1,1),false);
+  assert.equal(isNewerObserve(5,4,1),false);
+  assert.equal(isNewerObserve(5,4,129),true);
+});
+
+test('WebRTC notification envelope dispatches independently of pending RPCs', async()=>{
+  const {Peer}=await import('../site/samples/ace-oauth/transport/webrtc.js');
+  const events=[], sent=[];
+  const rs=Object.assign(Object.create(Peer.prototype),{pending:new Map(),onStatus:()=>{},onEvent:()=>{}});
+  const client=Object.assign(Object.create(Peer.prototype),{pending:new Map(),onStatus:()=>{},onEvent:p=>events.push(p)});
+  const a={readyState:'open',send:msg=>{sent.push(JSON.parse(msg));void b.onmessage({data:msg})}};
+  const b={readyState:'open',send:msg=>void a.onmessage({data:msg})};
+  rs.attach(a,async()=>({code:'2.05'}));client.attach(b);
+  const pending=client.call('test',{});
+  rs.notify('example-packet');
+  assert.deepEqual(events,['example-packet']);
+  assert.deepEqual(await pending,{code:'2.05'});
+  assert.equal(sent[0].type,'event');
+  assert.equal(client.pending.size,0);
 });

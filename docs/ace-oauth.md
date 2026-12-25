@@ -4,15 +4,15 @@
 
 ## 操作
 
-1. PC のブラウザで sample を開き、ブラウザ内 Client からトークン取得、RSへ提示、ライトON。
-2. ASをオフラインにして、ライトOFF。RSは有効期限、aud、署名検証済みトークン、Scope、PoP、ローカルTRLで判断する。Introspectionは実装しない。
-3. ASをオンラインに戻し、登録デバイスを失効。新規発行が失敗すること、既存トークンは同期前なら使用可能なことを確かめる。
-4. RSの「TRL Full Set 同期」を押す。操作・トークン再提示が拒否される。10秒トークンで期限切れも確認できる。
-5. リセットはページ再読み込み。全鍵・登録・トークン・デバイス状態を破棄する。
+1. PC のブラウザで sample を開き、Android APK とペアリングする。APKでトークン取得、RSへ提示、ライトON。
+2. APKの「端末通知を許可」「水量を購読」を押す。RSから初期水量が返る。PCの残水量スライダーや「500mL 消費」で水量を減らす。0.7L以下になるとアプリ内の警告とAndroid通知が表示される。
+3. ASをオフラインにして、RSの水量変化・ライトOFFが引き続き届くことを確認する。RSはローカルで認可する。Introspectionは実装しない。
+4. ASをオンラインに戻し、登録デバイスを失効。同期前は購読が継続する。RSの「TRL Full Set 同期」を押すとRSは4.01で購読を終了し、それ以降の水量変化を通知しない。10秒トークンで期限切れによる終了も確認できる。
+5. 購読解除（Observe=1）、切断、再ペアリングも試せる。リセットはページ再読み込み。全鍵・登録・トークン・デバイス状態を破棄する。
 
-## 別端末 / Android
+## Android接続
 
-PCでOfferを生成し、同じLANの端末の client.html またはAPKにコピーしてAnswerを生成する。AnswerをPCに貼り付けて適用し、接続状態がopenになったら同じ手順を試す。外部のSTUN/TURN・シグナリングサービスは使わないため、ネットワーク構成・WebView・mDNS対応等によって接続できない場合はブラウザ内Clientで試す。ペアリング情報は信頼できる端末とのみ安全な経路で交換する。接続を再作成すると新しいデモクライアントIDが付与され、前のIDの失効は引き継がない。
+PCでOfferを生成し、Android APKにコピーしてAnswerを生成する。AnswerをPCに貼り付けて適用し、接続状態がopenになったら操作する。外部のSTUN/TURN・シグナリングサービスは使わないため、ネットワーク構成・WebView・mDNS対応等によって接続できない場合がある。ペアリング情報は信頼できる端末とのみ安全な経路で交換する。接続を再作成すると新しいデモクライアントIDが付与され、前のIDの失効は引き継がない。
 Androidのビルドや配布は [android-ace.md](android-ace.md)。
 
 ## 実装・仕様境界
@@ -21,7 +21,8 @@ Androidのビルドや配布は [android-ace.md](android-ace.md)。
 - RFC 9200 / RFC 8747: CWTをClientの公開鍵に結びつけ、RSでローカル検証。Client登録は信頼したデモ接続に基づく。実際のOAuthクライアント認証、ACE grant endpoint、Content-Format、プロファイル交渉は未実装。
 - RFC 9770 §3–5: JSONで運ぶタグ付きCWTのbase64url表記のASCIIをSHA-256でハッシュし、RFC 6920のアルゴリズムID 1を先頭に付けたバイナリをbase64url表示。ASはデバイス失効時に当該デバイスの未期限切れトークンをリストへ追加し、期限切れ後に除去。RSは取得したハッシュに対応する認可情報とchallengeを破棄し、再提示を拒否。実験中は取得した失効ハッシュを保持する。
 - TRL取得は同一ブラウザ内の信頼済み呼び出しによるFull Setのモデル。RFC 9770のCoAP endpoint / CBOR wire response、Diff Query、Observe、別RSへのフィルタリング、永続化は未実装。
-- WebRTC DataChannelではJSONの独自RPCを使用。PoPは独自のRS nonce（30秒、有効なトークンのハッシュに関連付け）と操作内容へのECDSA署名。nonceは一回限り。WebRTCのDTLSはACE DTLS Profileではない。RFC 9202、9203、9431、OSCORE、真のCoAP通信には未対応。
+- RFC 7252 / RFC 7641: 水量リソース GET /water/status のObserve登録(0)・解除(1)、CoAP Tokenによる相関、2.05応答、24bitのObserveシーケンス番号、Max-Age 30秒、状態変化時および15秒ごとの通知を実装。購読ごとにローカル認可情報を再確認し、失効同期・期限切れ時はObserveなしの4.01で終了する。購読のためのGETは一度でよく、Introspectionは不要。
+- WebRTC DataChannelではJSONの独自RPCとイベントを使用し、CoAP NONメッセージのバイナリをbase64urlで包む。UDP CoAPの再送・重複排除・相互接続は対象外。PoPは独自のRS nonce（30秒、有効なトークンのハッシュに関連付け）と操作内容へのECDSA署名。nonceは一回限り。WebRTCのDTLSはACE DTLS Profileではない。RFC 9202、9203、9431、OSCORE、標準のCoAPトランスポートには未対応。
 - ASとRSは同じページの別インスタンスであり、プロセスやオリジンの隔離を意味しない。ASの切断は論理スイッチ。発行鍵はセッション限りでページ再読み込みすると以前のトークンは受理できない。実運用の鍵管理・監査・負荷対策・失効の永続化等を提供しない。
 
 ## ローカル確認
@@ -33,4 +34,4 @@ npm run build:pages
 python3 -m http.server 8000 --directory dist
 ```
 
-localhost の /samples/ace-oauth/ でブラウザ内実験が可能。別端末とのペアリングはGitHub Pages等のHTTPSのセキュアコンテキストを使う。
+localhost の /samples/ace-oauth/ でAS/RS画面を確認できる。AndroidとのペアリングはGitHub Pages等のHTTPSのセキュアコンテキストを使う。

@@ -182,7 +182,7 @@ Pagesでは認可要求・コード発行・verifierによる交換・リソー�
 
 ### ACE-OAuth Playground
 
-[ACE-OAuth Playground](https://terara-a.github.io/Terastack/samples/ace-oauth/) は実際の署名付きCWT、鍵の所有証明、RSのローカル認可、TRLによる失効を試す仮想IoTデモです。ブラウザ内ClientまたはWebRTCで別端末・独立Android APKを接続します。CoAP/OSCOREプロファイルへの適合実装ではありません。[設計と仕様の対応](docs/ace-oauth.md)・[Androidビルド](docs/android-ace.md)を参照してください。
+[ACE-OAuth Playground](https://terara-a.github.io/Terastack/samples/ace-oauth/) は実際の署名付きCWT、鍵の所有証明、RSのローカル認可、TRLによる失効を試す仮想IoTデモです。独立Android APKをWebRTCで接続し、CoAP Observeの水量購読・通知・失効による購読停止も試せます。UDP CoAP/OSCOREプロファイルへの適合実装ではありません。[設計と仕様の対応](docs/ace-oauth.md)・[Androidビルド](docs/android-ace.md)を参照してください。
 
 ### Android / Terastack NFC
 

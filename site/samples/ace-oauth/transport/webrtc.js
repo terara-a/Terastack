@@ -1,8 +1,8 @@
 // Manual, out-of-band SDP exchange. No signaling backend, STUN or TURN.
 export class Peer {
-  constructor(onStatus=()=>{}) {
+  constructor(onStatus=()=>{},onEvent=()=>{}) {
     this.pc=new RTCPeerConnection({iceServers:[]});
-    this.pending=new Map();this.onStatus=onStatus;
+    this.pending=new Map();this.onStatus=onStatus;this.onEvent=onEvent;
     this.pc.onconnectionstatechange=()=>onStatus(this.pc.connectionState);
   }
   attach(dc,handler) {
@@ -12,7 +12,9 @@ export class Peer {
     dc.onmessage=async e=>{
       if(typeof e.data!=='string'||e.data.length>65536)return;
       let msg;try{msg=JSON.parse(e.data)}catch{return}
-      if(!msg||typeof msg.id!=='string')return;
+      if(!msg)return;
+      if(msg.type==='event'&&msg.topic==='water-observe'&&typeof msg.packet==='string'){this.onEvent(msg.packet);return}
+      if(typeof msg.id!=='string')return;
       if(msg.type==='response'){
         const p=this.pending.get(msg.id);if(p){this.pending.delete(msg.id);p.resolve(msg.data)}
       }else if(msg.type==='request'&&handler){
@@ -41,6 +43,10 @@ export class Peer {
     return this.gather(await this.pc.createAnswer());
   }
   async accept(answer){await this.pc.setRemoteDescription(parseDescription(answer,'answer'))}
+  notify(packet) {
+    if(this.dc?.readyState!=='open')throw Error('Channel closed');
+    this.dc.send(JSON.stringify({type:'event',topic:'water-observe',packet}));
+  }
   call(op,data) {
     if(this.dc?.readyState!=='open')return Promise.reject(Error('WebRTC is not connected'));
     const id=crypto.randomUUID();
