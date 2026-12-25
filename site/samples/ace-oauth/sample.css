@@ -9,3 +9,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(128,128,128,.12)
 #light{display:block;margin:auto;width:65px;height:65px;border-radius:50%;background:#64748b;color:white;line-height:65px;font-weight:bold}
 #light[data-on="true"]{background:#facc15;color:#3f3000;box-shadow:0 0 23px #facc1588}
 .notice{border-left:3px solid #db9b42;padding:.5rem .8rem}
+
+.water-warning{background:#fff0ce;color:#653b00;border:1px solid #d97706;border-radius:8px;padding:.8rem;font-weight:600}
+#water-level{width:100%}

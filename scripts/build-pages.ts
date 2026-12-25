@@ -81,8 +81,7 @@ export async function buildPages(root = '.', output = 'dist') {
   });
   await build({
     entryPoints: {
-      'lab.bundle':join(import.meta.dirname,'../site/samples/ace-oauth/lab.js'),
-      'client.bundle':join(import.meta.dirname,'../site/samples/ace-oauth/client.js')
+      'lab.bundle':join(import.meta.dirname,'../site/samples/ace-oauth/lab.js')
     }, bundle:true, format:'esm', platform:'browser', target:'es2022',
     outdir:join(target,'samples/ace-oauth'), legalComments:'eof'
   });
