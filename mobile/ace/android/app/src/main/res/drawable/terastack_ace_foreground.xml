@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keep the favicon mark centered inside the adaptive icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18.8" android:translateY="18.8"
+        android:scaleX="1.1" android:scaleY="1.1">
+        <path android:fillColor="#8DC7AE"
+            android:pathData="M16,28h32v8H16zM20,40h24v8H20z" />
+        <path android:fillColor="#F5F7F2"
+            android:pathData="M12,12h40v12H36v28h-8V24H12z" />
+    </group>
+</vector>

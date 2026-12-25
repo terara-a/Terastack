@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android small icons use alpha only. Preserve the T and stack in white,
+     with transparent gaps so the mark stays legible at status-bar size. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M4,4h16v4h-6v12h-4V8H4zM6,10h2v3H6zM16,10h2v3h-2zM7,15h1v3H7zM16,15h1v3h-1z" />
+</vector>

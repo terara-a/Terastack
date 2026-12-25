@@ -34,22 +34,27 @@ $('refill').onclick=()=>{lab.rs.setWater(3.5);render()};
 $('online').onchange=()=>{lab.as.online=$('online').checked;render();log('AS '+$('as-state').textContent)};
 $('revoke').onclick=()=>{try{lab.as.revokeDevice($('device').value);log('AS: revoked '+$('device').value);render()}catch(e){log(e.message)}};
 $('sync').onclick=()=>{try{lab.sync();log('RS: TRL full set synced');render()}catch(e){log(e.message)}};
-let peer,serial=0,activeId;
-$('offer').onclick=async()=>{
-  $('offer').disabled=true; $('accept').disabled=true;
-  try{
-    if(activeId)lab.rs.observers.disconnect(activeId);
-    peer?.close();const id='remote-'+(++serial);activeId=id;
-    const next=new Peer(s=>{
-      if(peer!==next)return;
-      $('connection').textContent=s;log('WebRTC '+s);
-      if(['closed','failed','disconnected'].includes(s)){lab.rs.observers.disconnect(id);render()}
-    });
-    peer=next;
-    $('signal-out').value=await next.offer(dispatch(id,packet=>{next.notify(packet);const r=parseObserveResponse(packet);log(id+' Observe → '+r.code+(r.sequence==null?'':' / seq='+r.sequence));}));$('accept').disabled=false;
-  }catch(e){log(e.message)}finally{$('offer').disabled=false}
-};
-$('accept').onclick=async()=>{try{await peer.accept($('signal-in').value);$('accept').disabled=true}catch(e){log(e.message)}};
-$('disconnect').onclick=()=>{if(activeId)lab.rs.observers.disconnect(activeId);peer?.close();render();$('accept').disabled=true;$('connection').textContent='切断'};
+let serial=0;
+for(const role of ['owner','vendor']){
+  const q=id=>$(role+'-'+id);
+  let peer,activeId;
+  q('offer').onclick=async()=>{
+    q('offer').disabled=true;q('accept').disabled=true;
+    try{
+      if(activeId)lab.rs.observers.disconnect(activeId);
+      peer?.close();const id=role+'-'+(++serial);activeId=id;lab.bindRole(id,role);
+      const next=new Peer(s=>{
+        if(peer!==next)return;
+        q('connection').textContent=s;log(id+' WebRTC '+s);
+        if(['closed','failed','disconnected'].includes(s)){lab.rs.observers.disconnect(id);render()}
+      });
+      peer=next;
+      q('signal-out').value=await next.offer(dispatch(id,packet=>{next.notify(packet);const r=parseObserveResponse(packet);log(id+' Observe → '+r.code+(r.sequence==null?'':' / seq='+r.sequence));}));
+      q('accept').disabled=false;
+    }catch(e){log(e.message)}finally{q('offer').disabled=false}
+  };
+  q('accept').onclick=async()=>{try{await peer.accept(q('signal-in').value);q('accept').disabled=true}catch(e){log(e.message)}};
+  q('disconnect').onclick=()=>{if(activeId)lab.rs.observers.disconnect(activeId);peer?.close();render();q('accept').disabled=true;q('connection').textContent='切断'};
+}
 setInterval(()=>{lab.rs.observers.update();$('observer-count').textContent=String(lab.rs.observers.size)},1000);
 render();log('Lab started — no introspection endpoint');

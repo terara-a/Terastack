@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The existing Terastack website favicon, as an Android vector for API 24/25. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <path android:fillColor="@color/terastack_green"
+        android:pathData="M14,0H50A14,14 0,0 1,64 14V50A14,14 0,0 1,50 64H14A14,14 0,0 1,0 50V14A14,14 0,0 1,14 0Z" />
+    <path android:fillColor="#8DC7AE"
+        android:pathData="M16,28h32v8H16zM20,40h24v8H20z" />
+    <path android:fillColor="#F5F7F2"
+        android:pathData="M12,12h40v12H36v28h-8V24H12z" />
+</vector>
