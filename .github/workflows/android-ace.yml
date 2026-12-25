@@ -1,0 +1,49 @@
+name: Android ACE APK
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'mobile/ace/**'
+      - 'site/samples/ace-oauth/**'
+      - 'scripts/build-ace.ts'
+      - 'tests/ace-oauth.test.ts'
+      - 'android/gradle/**'
+      - 'android/gradlew'
+      - 'site/style.css'
+      - 'package*.json'
+      - '.github/workflows/android-ace.yml'
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
+      - run: npm ci --ignore-scripts
+      - run: npm run test:ace
+      - run: npm run build:ace-android
+      - run: ./android/gradlew -p mobile/ace/android :app:lintDebug
+      - name: Verify APK
+        run: |
+          mkdir ace-apk
+          cp mobile/ace/android/app/build/outputs/apk/debug/app-debug.apk ace-apk/Terastack-ACE-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify ace-apk/Terastack-ACE-debug.apk
+          cd ace-apk
+          sha256sum Terastack-ACE-debug.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Terastack-ACE-debug
+          path: ace-apk/
+          if-no-files-found: error
+          retention-days: 14

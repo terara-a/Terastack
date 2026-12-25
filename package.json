@@ -21,7 +21,9 @@
     "test:mdoc-lab": "node tests/mdoc-lab.test.ts",
     "sync:android": "node scripts/build-nfc.ts && cap sync android",
     "build:android": "npm run sync:android && cd android && ./gradlew :app:assembleDebug",
-    "test:android": "node tests/nfc-android.test.ts"
+    "test:android": "node tests/nfc-android.test.ts",
+    "test:ace": "node --test tests/ace-oauth.test.ts",
+    "build:ace-android": "node scripts/build-ace.ts && ./android/gradlew -p mobile/ace/android :app:assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "8.7.1",

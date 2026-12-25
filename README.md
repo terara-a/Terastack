@@ -180,6 +180,10 @@ Pagesでは認可要求・コード発行・verifierによる交換・リソー�
 
 [1日バイトとゲストアクセス](https://terara-a.github.io/Terastack/samples/ephemeral-workplace/)では、勤務・招待を使う作業再開、自己検品の拒否、出荷承認、招待期限をブラウザ内で試せます。[サンプルコード](https://terara-a.github.io/Terastack/samples/ephemeral-workplace/code.html)は別ページです。[操作手順・設計と動作範囲](docs/ephemeral-workplace.md)を参照してください。
 
+### ACE-OAuth Playground
+
+[ACE-OAuth Playground](https://terara-a.github.io/Terastack/samples/ace-oauth/) は実際の署名付きCWT、鍵の所有証明、RSのローカル認可、TRLによる失効を試す仮想IoTデモです。ブラウザ内ClientまたはWebRTCで別端末・独立Android APKを接続します。CoAP/OSCOREプロファイルへの適合実装ではありません。[設計と仕様の対応](docs/ace-oauth.md)・[Androidビルド](docs/android-ace.md)を参照してください。
+
 ### Android / Terastack NFC
 
 [Capacitor版の導入手順とAPKビルド](docs/android-nfc.md)を参照してください。AndroidのNFC Reader ModeでNFC-A/B/F/V・ISO-DEPの識別情報、NDEF、Type 4タグのNDEF SELECT応答を確認できます。実機向けのテスト用アプリです。

@@ -79,6 +79,13 @@ export async function buildPages(root = '.', output = 'dist') {
     entryPoints:[join(import.meta.dirname,'../examples/dc-encryption.js')], bundle:true, format:'esm', platform:'browser',
     outfile:join(target,'samples/digital-credentials/encryption.js'), minify:true, legalComments:'eof'
   });
+  await build({
+    entryPoints: {
+      'lab.bundle':join(import.meta.dirname,'../site/samples/ace-oauth/lab.js'),
+      'client.bundle':join(import.meta.dirname,'../site/samples/ace-oauth/client.js')
+    }, bundle:true, format:'esm', platform:'browser', target:'es2022',
+    outdir:join(target,'samples/ace-oauth'), legalComments:'eof'
+  });
   await writeFile(join(target, 'data.json'), JSON.stringify(data) + '\n');
   await writeFile(join(target, '.nojekyll'), '');
   console.log(`Built Pages: ${data.counts.total} indexed, ${data.documents.length} relevant; public JSON ${Buffer.byteLength(JSON.stringify(data))} bytes`);
