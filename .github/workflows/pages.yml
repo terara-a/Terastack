@@ -13,9 +13,12 @@ jobs:
   android:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/android-nfc.yml
+  ace-android:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/android-ace.yml
   build:
-    needs: android
-    if: "!cancelled() && (needs.android.result == 'success' || needs.android.result == 'skipped')"
+    needs: [android, ace-android]
+    if: "!cancelled() && (needs.android.result == 'success' || needs.android.result == 'skipped') && (needs.ace-android.result == 'success' || needs.ace-android.result == 'skipped')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +27,7 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts
       - run: npm run test:pages
+      - run: npm run test:ace
       - run: npm run build:pages
       - uses: actions/download-artifact@v4
         if: needs.android.result == 'success'
@@ -36,6 +40,17 @@ jobs:
         run: |
           sha256sum --check SHA256SUMS
           zip ../dist/samples/web-nfc/Terastack-NFC-debug.zip Terastack-NFC-debug.apk SHA256SUMS
+      - uses: actions/download-artifact@v4
+        if: needs.ace-android.result == 'success'
+        with:
+          name: Terastack-ACE-debug
+          path: ace-apk
+      - name: Package ACE Android download for Pages
+        if: needs.ace-android.result == 'success'
+        working-directory: ace-apk
+        run: |
+          sha256sum --check SHA256SUMS
+          zip ../dist/samples/ace-oauth/Terastack-ACE-debug.zip Terastack-ACE-debug.apk SHA256SUMS
       - uses: actions/upload-pages-artifact@v3
         if: needs.android.result == 'success'
         with:
