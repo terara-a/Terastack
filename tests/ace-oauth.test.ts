@@ -203,3 +203,83 @@ test('WebRTC notification envelope dispatches independently of pending RPCs', as
   assert.equal(sent[0].type,'event');
   assert.equal(client.pending.size,0);
 });
+
+async function maintenanceSetup(){
+  let now=1000;
+  const lab=await createLab({now:()=>now});
+  const events=[];
+  const add=async(id,role)=>{
+    lab.bindRole(id,role);
+    const call=(op,data)=>lab.call(id,op,data,p=>events.push(parseObserveResponse(p)));
+    const client=new AceClient(await keyPair(),call);
+    assert.equal((await call('register',{key:await client.publicKey(),role:'owner'})).code,'2.01');
+    return {client,call};
+  };
+  return {lab,owner:await add('owner','owner'),vendor:await add('vendor','vendor'),other:await add('other','vendor'),events,advance:n=>{now+=n;lab.rs.observers.update()}};
+}
+test('maintenance requires owner approval, caps scope, binds one-time CWT to vendor PoP key',async()=>{
+  const {lab,owner,vendor,other}=await maintenanceSetup();
+  assert.equal((await vendor.call('session',{})).role,'vendor');
+  assert.equal((await vendor.call('token',{scope:'read write',ttl:300})).code,'4.01');
+  assert.equal((await vendor.call('maintenance-list',{})).code,'4.01');
+  const req=await vendor.call('maintenance-request',{scope:'read write',ttl:60});
+  assert.equal(req.allowed,'water:read water:refill');
+  assert.equal((await vendor.call('maintenance-poll',{id:req.id})).status,'pending');
+  assert.equal((await other.call('maintenance-poll',{id:req.id})).code,'4.01');
+  assert.equal((await vendor.call('maintenance-decide',{id:req.id,approve:true,scope:req.allowed,ttl:60})).code,'4.01');
+  assert.equal((await owner.call('maintenance-decide',{id:req.id,approve:true,scope:'read write',ttl:60})).code,'4.01');
+  assert.equal((await owner.call('maintenance-decide',{id:req.id,approve:true,scope:req.allowed,ttl:300})).code,'4.01');
+  assert.equal((await owner.call('maintenance-list',{})).requests[0].binding,req.binding);
+  assert.equal((await owner.call('maintenance-decide',{id:req.id,approve:true,scope:'water:read',ttl:10})).code,'2.04');
+  const polls=await Promise.all([vendor.call('maintenance-poll',{id:req.id}),vendor.call('maintenance-poll',{id:req.id})]);
+  assert.equal(polls.filter(r=>r.access_token).length,1);
+  const token=polls.find(r=>r.access_token);
+  assert.equal(token.scope,'water:read');
+  await vendor.client.useGrant(token);
+  assert.equal((await vendor.client.present()).code,'2.01');
+  assert.deepEqual((await vendor.client.operate('GET','/water',null)).state,{remaining_ml:2400,low:false});
+  assert.equal((await vendor.client.operate('PUT','/water','refill')).code,'4.03');
+  assert.equal((await vendor.client.operate('GET','/light',null)).code,'4.03');
+  assert.equal((await vendor.client.operate('PUT','/feeder','feed')).code,'4.03');
+  await other.client.useGrant(token);
+  assert.equal((await other.client.present()).code,'2.01'); // presentation is not proof
+  assert.equal((await other.client.operate('GET','/water',null)).code,'4.01');
+  lab.as.online=false;
+  assert.equal((await vendor.client.operate('GET','/water',null)).code,'2.05');
+});
+test('maintenance owner revocation stops Observe after local TRL sync; denial and expiry block minting',async()=>{
+  const {lab,owner,vendor,other,events,advance}=await maintenanceSetup();
+  const request=await vendor.call('maintenance-request',{scope:'water:read water:refill',ttl:60});
+  await owner.call('maintenance-decide',{id:request.id,approve:true,scope:request.allowed,ttl:60});
+  await vendor.client.useGrant(await vendor.call('maintenance-poll',{id:request.id}));
+  await vendor.client.present();
+  assert.equal((await vendor.client.operate('GET',WATER_PATH,observeRequest(observeToken()))).code,'2.05');
+  assert.equal((await vendor.client.operate('PUT','/water','refill')).code,'2.04');
+  assert.equal((await owner.call('maintenance-revoke',{id:request.id})).code,'2.04');
+  assert.equal((await vendor.client.operate('GET','/water',null)).code,'2.05');
+  lab.sync();assert.equal(events.at(-1).code,'4.01');
+  assert.equal((await vendor.client.operate('GET','/water',null)).code,'4.01');
+  const denied=await other.call('maintenance-request',{scope:'water:read',ttl:10});
+  await owner.call('maintenance-decide',{id:denied.id,approve:false});
+  assert.equal((await other.call('maintenance-poll',{id:denied.id})).status,'denied');
+  const expired=await other.call('maintenance-request',{scope:'water:read',ttl:10});
+  advance(120);
+  assert.equal((await other.call('maintenance-poll',{id:expired.id})).status,'expired');
+  const approved=await other.call('maintenance-request',{scope:'water:read',ttl:10});
+  await owner.call('maintenance-decide',{id:approved.id,approve:true,scope:approved.allowed,ttl:10});
+  advance(10);
+  assert.equal((await other.call('maintenance-poll',{id:approved.id})).status,'expired');
+});
+
+test('owner and vendor have separate Android tasks and independent pairing panels',async()=>{
+  const base='mobile/ace/android/app/src/main/';
+  const manifest=await readFile(base+'AndroidManifest.xml','utf8');
+  assert.match(manifest,/android:name="\.VendorActivity" android:exported="false"/);
+  assert.match(manifest,/android:taskAffinity="io\.github\.teraraa\.terastack\.ace\.vendor"/);
+  const activity=await readFile(base+'java/io/github/teraraa/terastack/ace/MainActivity.java','utf8');
+  assert.match(activity,/FLAG_ACTIVITY_NEW_TASK/);
+  const vendor=await readFile(base+'java/io/github/teraraa/terastack/ace/VendorActivity.java','utf8');
+  assert.match(vendor,/extends MainActivity/);
+  const html=await readFile('site/samples/ace-oauth/index.html','utf8');
+  for(const role of ['owner','vendor'])for(const id of ['offer','accept','disconnect','signal-in','signal-out','connection'])assert.match(html,new RegExp('id="'+role+'-'+id+'"'));
+});

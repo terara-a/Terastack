@@ -11,6 +11,8 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.os.Bundle;
 import android.webkit.WebView;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -20,7 +22,9 @@ import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import java.util.Collections;
 
-public final class MainActivity extends Activity {
+public class MainActivity extends Activity {
+    protected boolean isVendor() { return false; }
+    private String pageUrl() { return ORIGIN + "/assets/index.html?role=" + (isVendor() ? "vendor" : "owner"); }
     private WebView webView;
     private long lastAlert = -10000L;
     private static final String CHANNEL = "ace-water";
@@ -47,9 +51,9 @@ public final class MainActivity extends Activity {
         } else {
             builder = new Notification.Builder(this);
         }
-        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
+        PendingIntent open = PendingIntent.getActivity(this, isVendor() ? 42 : 41, new Intent(this, isVendor() ? VendorActivity.class : MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        manager.notify(41, builder.setSmallIcon(R.drawable.ic_notification)
+        manager.notify(isVendor() ? 42 : 41, builder.setSmallIcon(R.drawable.ic_notification)
             .setColor(getColor(R.color.terastack_green))
             .setContentTitle("Terastack ACE · 仮想水量不足")
             .setContentText("仮想ウォーターサーバーの水量が不足しています。")
@@ -74,7 +78,7 @@ public final class MainActivity extends Activity {
                     new java.io.ByteArrayInputStream(new byte[0]));
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return !"https://appassets.androidplatform.net/assets/index.html".equals(request.getUrl().toString());
+                return !pageUrl().equals(request.getUrl().toString());
             }
         });
         // Restrict the two fixed notification commands to the bundled main-frame origin.
@@ -92,8 +96,20 @@ public final class MainActivity extends Activity {
                     });
                 });
         }
-        setContentView(webView);
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        Button switchMode = new Button(this);
+        switchMode.setText(isVendor() ? "所有者モードへ" : "業者モードへ");
+        switchMode.setOnClickListener(v -> {
+            Intent intent = new Intent(this, isVendor() ? MainActivity.class : VendorActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            startActivity(intent);
+        });
+        layout.addView(switchMode);
+        layout.addView(webView, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(layout);
+        webView.loadUrl(pageUrl());
     }
     @Override protected void onDestroy() {
         if (webView != null) { webView.destroy(); webView = null; }
