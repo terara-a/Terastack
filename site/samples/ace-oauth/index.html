@@ -1,7 +1,101 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'"><title>ACE-OAuth Playground | Terastack</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="./sample.css"><script type="module" src="./lab.bundle.js"></script></head><body><header class="wrap"><a class="brand" href="../../">T<span>Terastack</span></a><nav><a href="../">サンプル一覧</a><a href="./code.html">サンプルコード</a></nav></header><main class="wrap"><section class="hero"><p class="eyebrow">ACE-OAUTH / RFC 9200 · RFC 9770 · RFC 7641</p><h1>認可サーバーが止まっても、操作できる？</h1><p>署名付きCWT、RSのローカル認可、CoAP Observe購読と失効後の通知停止を試す。</p><p class="notice">実験用。ASとRSはこのブラウザ内の別インスタンスです。CoAP Observeメッセージは独自PoP付きWebRTCで運びます。標準CoAP/UDP・OSCOREプロファイルへの適合実装ではありません。実物の家電は操作しません。</p><p><a href="./Terastack-ACE-debug.zip">Android APK (ZIP)</a>　<a href="./code.html">実装コード</a></p></section>
-<section><h2>実験手順</h2><p>一時権限委譲：双方をペアリングし、業者の認可要求 → 所有者の要求一覧・承認 → 業者の承認結果取得 → RSへ提示。業者は水量の読み取りと許可された給水だけが可能です。模擬CIBA（実際のOIDC CIBAではありません）。</p><ol><li>Android APKとペアリングし、トークン取得 → RSへ提示 → 水量を購読。</li><li>水量を減らして700 mL以下にするとAndroidに水量不足通知。ASをオフラインにしても、有効な認可で通知が継続。</li><li>ASをオンラインに戻してデバイス失効。TRL同期前は通知が継続。</li><li>TRL同期後、RSが購読を終了し通知を停止。10秒トークンでも期限切れを確認。</li></ol></section>
-<section class="ace-grid"><article class="ace-panel"><h2>Authorization Server</h2><p id="as-state"></p><label><input type="checkbox" id="online" checked> ASオンライン</label><div class="actions"><select id="device" aria-label="失効対象デバイス"></select><button id="revoke">デバイス失効</button></div><h3>AS側 TRL</h3><pre id="trl-as"></pre></article>
-<article class="ace-panel"><h2>Resource Server</h2><div class="device-grid"><div><span id="light">OFF</span>ライト</div><div><strong id="water">2.4 L</strong><br>貯水量</div><div><strong id="food">300 g</strong><br>給餌器</div></div><label for="water-level">仮想水量（0〜3.5 L）</label><input id="water-level" type="range" min="0" max="350" value="240" step="10"><div class="actions"><button id="consume">500 mL消費</button><button id="refill">補充</button></div><p>Observe購読者: <strong id="observer-count">0</strong> 件</p><p>Introspection: <strong>0</strong> 回（未実装）</p><p>ローカルTRL: <strong id="trl-local">0</strong> 件 / 同期 <strong id="sync-count">0</strong> 回</p><button id="sync">TRL Full Set 同期</button></article></section>
-<section><h2>Androidペアリング</h2><p>所有者と業者は別のWebRTC接続です。各Activityに対応するOfferをコピーし、Answerを同じ欄に貼り付けてください。信頼済みの手動ペアリングで役割を固定します。</p><div class="ace-grid"><article class="ace-panel"><h3>所有者モード</h3><div class="actions"><button id="owner-offer">Offer生成</button><button id="owner-disconnect">切断</button></div><label>Offer（所有者へコピー）<textarea id="owner-signal-out" readonly></textarea></label><label>Answer（所有者から貼り付け）<textarea id="owner-signal-in"></textarea></label><button id="owner-accept" disabled>Answer適用</button><p id="owner-connection" role="status">未接続</p></article><article class="ace-panel"><h3>業者モード</h3><div class="actions"><button id="vendor-offer">Offer生成</button><button id="vendor-disconnect">切断</button></div><label>Offer（業者へコピー）<textarea id="vendor-signal-out" readonly></textarea></label><label>Answer（業者から貼り付け）<textarea id="vendor-signal-in"></textarea></label><button id="vendor-accept" disabled>Answer適用</button><p id="vendor-connection" role="status">未接続</p></article></div></section>
-<section><h2>プロトコルログ</h2><ol id="trace" aria-live="polite"></ol></section>
-<p>再読み込みで実験用鍵・トークン・状態を破棄します。</p></main></body></html>
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'">
+  <title>ACE-OAuth Playground | Terastack</title>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="./sample.css">
+  <script type="module" src="./lab.bundle.js"></script>
+</head>
+<body class="water-lab">
+  <header class="wrap water-header">
+    <a class="brand" href="../../">T<span>Terastack</span></a>
+    <nav><a href="../">サンプル一覧</a><a href="./Terastack-ACE-debug.zip">Android APK (ZIP)</a><a href="./code.html">実装コード</a></nav>
+  </header>
+  <main class="wrap dashboard">
+    <section class="dashboard-heading">
+      <div><p class="eyebrow">ACE-OAuth Playground</p><h1>ウォーターサーバー</h1><p>仮想IoTデバイスの水量監視とアクセス認可</p></div>
+      <div class="connection-summary"><span>Android 接続</span><div><span class="connection-chip" id="owner-chip" data-connected="false">所有者 未接続</span><span class="connection-chip" id="vendor-chip" data-connected="false">業者 未接続</span></div></div>
+    </section>
+    <div class="dashboard-grid">
+      <article class="water-card" id="water-card" data-low="false">
+        <div class="card-heading"><div><p class="eyebrow">Resource Server</p><h2>貯水タンク</h2></div><span class="water-status" id="water-status" role="status">正常</span></div>
+        <div class="water-visual">
+          <div class="device-stage" aria-hidden="true">
+            <div class="dispenser">
+              <div class="dispenser-top"><span class="device-light"></span><span>Terastack</span><span class="power-dot"></span></div>
+              <div class="tank-window">
+                <div class="tank-fill" id="tank-fill"></div>
+                <div class="tank-ticks"><span></span><span></span><span></span><span></span></div>
+                <div class="tank-threshold"></div>
+                <div class="tank-glare"></div>
+              </div>
+              <div class="tank-scale"><span>FULL</span><span>LOW</span></div>
+              <div class="dispenser-panel"><span></span><span></span><span></span></div>
+              <div class="dispenser-recess"><div class="nozzle"></div><div class="cup"><div></div></div><div class="drip-tray"></div></div>
+              <div class="dispenser-base"></div>
+            </div>
+            <p class="device-caption">仮想ウォーターサーバー</p>
+          </div>
+          <div class="water-telemetry">
+            <span class="metric-label">残水量</span>
+            <div class="water-value"><strong id="water">2.40 L</strong><span> / 3.50 L</span></div>
+            <div class="water-percent"><strong id="water-percent">69%</strong><span>残り</span></div>
+            <progress id="water-progress" max="3500" value="2400" aria-label="残水量"></progress>
+            <p class="water-alert" id="water-alert">水量は十分です。通知閾値：700 mL以下</p>
+            <label for="water-level">残水量を変更</label>
+            <input id="water-level" type="range" min="0" max="350" value="240" step="10">
+            <div class="slider-labels"><span>0 L</span><span>3.5 L</span></div>
+            <div class="water-actions"><button id="consume">500 mL 消費</button><button id="refill">満水に補充</button></div>
+          </div>
+        </div>
+        <div class="observe-strip">
+          <div><span>Observe 購読者</span><strong><span id="observer-count">0</span><small> 件</small></strong></div>
+          <div><span>RSからの通知送信</span><strong><span id="notice-count">0</span><small> 回</small></strong></div>
+          <div><span>Introspection</span><strong>0<small> 回</small></strong></div>
+        </div>
+        <div class="notification-card" id="notice-card" data-kind="idle" role="status">
+          <span class="signal-indicator" aria-hidden="true"></span>
+          <div><p class="notification-title" id="notice-title">通知待機中</p><p id="notice-detail">Androidから水量を購読すると通知が送信されます。</p></div>
+          <span id="notice-time">—</span>
+        </div>
+      </article>
+      <aside class="control-column">
+        <article class="control-card" id="as-card" data-online="true">
+          <div class="card-heading"><div><p class="eyebrow">Authorization Server</p><h2>認可管理</h2></div><span id="as-state" class="as-state">Online</span></div>
+          <label class="as-toggle"><input type="checkbox" id="online" checked><span>ASオンライン</span></label>
+          <div class="card-divider"></div>
+          <label for="device">失効対象デバイス</label><select id="device" aria-label="失効対象デバイス"></select>
+          <button id="revoke" class="danger-button">デバイス失効</button>
+          <details class="compact-details"><summary>AS側 TRL</summary><pre id="trl-as"></pre></details>
+        </article>
+        <article class="control-card">
+          <p class="eyebrow">RS / Local authorization</p><h2>ローカル認可</h2>
+          <dl class="local-stats"><div><dt>ローカルTRL</dt><dd><span id="trl-local">0</span> 件</dd></div><div><dt>同期回数</dt><dd><span id="sync-count">0</span> 回</dd></div></dl>
+          <button id="sync" class="sync-button">TRL Full Set 同期</button>
+          <p class="support-text">失効情報を取得後、RSが該当する購読を終了します。</p>
+        </article>
+        <details class="control-card other-devices"><summary>その他の仮想機器</summary><div class="other-grid"><div>ライト <strong id="light">OFF</strong></div><div>給餌器 <strong id="food">300 g / 0 回</strong></div></div></details>
+      </aside>
+    </div>
+    <section class="setup-panel">
+      <details><summary>Androidペアリング</summary>
+        <p>各Activityに対応するOfferをコピーし、Answerを同じ欄に貼り付けてください。信頼済みの手動ペアリングで役割を固定します。</p>
+        <div class="ace-grid"><article class="ace-panel"><h3>所有者モード</h3><div class="actions"><button id="owner-offer">Offer生成</button><button id="owner-disconnect">切断</button></div><label>Offer（所有者へコピー）<textarea id="owner-signal-out" readonly></textarea></label><label>Answer（所有者から貼り付け）<textarea id="owner-signal-in"></textarea></label><button id="owner-accept" disabled>Answer適用</button><p id="owner-connection" role="status">未接続</p></article><article class="ace-panel"><h3>業者モード</h3><div class="actions"><button id="vendor-offer">Offer生成</button><button id="vendor-disconnect">切断</button></div><label>Offer（業者へコピー）<textarea id="vendor-signal-out" readonly></textarea></label><label>Answer（業者から貼り付け）<textarea id="vendor-signal-in"></textarea></label><button id="vendor-accept" disabled>Answer適用</button><p id="vendor-connection" role="status">未接続</p></article></div>
+      </details>
+    </section>
+    <section class="setup-panel">
+      <details><summary>プロトコルログ</summary><ol id="trace" aria-live="polite"></ol></details>
+    </section>
+    <section class="setup-panel">
+      <details><summary>実験手順と仕様上の制約</summary>
+        <ol><li>所有者または業者のAndroid APKとペアリングし、トークン取得 → RSへ提示 → 水量を購読。業者の場合は所有者の承認が必要。</li><li>水量を700 mL以下にすると水量不足通知。ASをオフラインにしても、有効な認可で通知が継続。</li><li>ASをオンラインに戻し、対象デバイスを失効。TRL同期前は通知が継続。</li><li>TRL同期後、RSが購読を終了し通知を停止。10秒トークンでも期限切れを確認。</li></ol>
+        <p class="notice">仮想実験用。ASとRSは同一ブラウザ内の別インスタンスです。CoAP Observeメッセージは独自PoP付きWebRTCで運びます。標準CoAP/UDP・OSCORE・OIDC CIBAへの適合実装ではありません。実機は操作しません。</p>
+      </details>
+    </section>
+    <p class="support-text">再読み込みで実験用鍵・トークン・状態を破棄します。</p>
+  </main>
+</body>
+</html>

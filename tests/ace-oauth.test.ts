@@ -283,3 +283,63 @@ test('owner and vendor have separate Android tasks and independent pairing panel
   const html=await readFile('site/samples/ace-oauth/index.html','utf8');
   for(const role of ['owner','vendor'])for(const id of ['offer','accept','disconnect','signal-in','signal-out','connection'])assert.match(html,new RegExp('id="'+role+'-'+id+'"'));
 });
+
+test('water dashboard reflects real RS consumption, Observe events and TRL termination',async t=>{
+  const html=await readFile('site/samples/ace-oauth/index.html','utf8');
+  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  const node=()=>{
+    const n={textContent:'',value:'',dataset:{},checked:true,children:[],style:{setProperty(k,v){this[k]=v}},setAttribute(k,v){this[k]=v},
+      replaceChildren(...c){this.children=c;if(c.length&&!c.some(o=>o.value===this.value))this.value=c[0].value},
+      prepend(c){this.children.unshift(c)}};
+    Object.defineProperties(n,{options:{get:()=>n.children},lastChild:{get:()=>({remove(){n.children.pop()}})}});
+    return n;
+  };
+  const elements=Object.fromEntries(ids.map(id=>[id,node()]));
+  const get=id=>{assert.ok(elements[id],'missing DOM id '+id);return elements[id]};
+  const originalDocument=globalThis.document,originalRtc=globalThis.RTCPeerConnection;
+  globalThis.document={getElementById:get,createElement:node};
+  globalThis.RTCPeerConnection=class {};
+  t.after(()=>{if(originalDocument===undefined)delete globalThis.document;else globalThis.document=originalDocument;
+    if(originalRtc===undefined)delete globalThis.RTCPeerConnection;else globalThis.RTCPeerConnection=originalRtc});
+  t.mock.method(globalThis,'setInterval',()=>0);
+  const {Peer}=await import('../site/samples/ace-oauth/transport/webrtc.js');
+  let call;
+  t.mock.method(Peer.prototype,'offer',async function(handler){
+    call=handler;this.dc={readyState:'open'};this.onStatus('open');return '{}';
+  });
+  t.mock.method(Peer.prototype,'notify',()=>{});
+  await import('../site/samples/ace-oauth/lab.js');
+  assert.equal(get('water').textContent,'2.40 L');
+  assert.equal(get('water-progress').value,2400);
+  assert.equal(get('water-card').dataset.low,'false');
+  assert.equal(get('water-percent').textContent,'69%');
+  get('water-level').value='70';get('water-level').oninput();
+  assert.equal(get('water-card').dataset.low,'true');
+  assert.equal(get('water-card').style['--water-level'],'20%');
+  assert.equal(get('water-status').textContent,'水量不足');
+  assert.equal(get('notice-title').textContent,''); // no asynchronous notification without a subscriber
+  get('refill').onclick();assert.equal(get('water-progress').value,3500);
+  assert.equal(get('refill').disabled,true);
+  await get('owner-offer').onclick();
+  assert.equal(get('owner-chip').dataset.connected,'true');
+  const c=new AceClient(await keyPair(),call);
+  await call('register',{key:await c.publicKey()});await c.issue('read');await c.present();
+  await c.operate('GET',WATER_PATH,observeRequest(observeToken()));
+  assert.equal(get('observer-count').textContent,'1');
+  get('online').checked=false;get('online').onchange();
+  assert.equal(get('as-state').textContent,'Offline');
+  get('water-level').value='60';get('water-level').oninput();
+  assert.equal(get('water-card').dataset.low,'true');
+  assert.equal(get('notice-card').dataset.kind,'low');
+  assert.equal(get('notice-count').textContent,'1');
+  get('online').checked=true;get('online').onchange();
+  get('revoke').onclick();get('sync').onclick();
+  assert.equal(get('notice-card').dataset.kind,'stopped');
+  assert.match(get('notice-title').textContent,/4.01 Unauthorized/);
+  assert.equal(get('observer-count').textContent,'0');
+  assert.equal(get('notice-count').textContent,'2');
+  get('refill').onclick();
+  assert.equal(get('notice-count').textContent,'2');
+  assert.equal(get('water-card').dataset.low,'false');
+});
