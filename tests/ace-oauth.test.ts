@@ -94,6 +94,29 @@ test('sample entry points use local bundles; APK has network and notification pe
   await assert.rejects(access('site/samples/ace-oauth/client.html'));
 });
 
+test('ACE Android launcher and notification use Terastack resources',async()=>{
+  const base='mobile/ace/android/app/src/main/';
+  const manifest=await readFile(base+'AndroidManifest.xml','utf8');
+  assert.match(manifest,/android:icon="@mipmap\/ic_launcher"/);
+  assert.match(manifest,/android:roundIcon="@mipmap\/ic_launcher"/);
+  const legacy=await readFile(base+'res/mipmap-anydpi/ic_launcher.xml','utf8');
+  const adaptive=await readFile(base+'res/mipmap-anydpi-v26/ic_launcher.xml','utf8');
+  const foreground=await readFile(base+'res/drawable/terastack_ace_foreground.xml','utf8');
+  const small=await readFile(base+'res/drawable/ic_notification.xml','utf8');
+  const colors=await readFile(base+'res/values/colors.xml','utf8');
+  assert.match(legacy,/@color\/terastack_green/);
+  assert.match(adaptive,/@color\/terastack_green/);
+  assert.match(adaptive,/@drawable\/terastack_ace_foreground/);
+  assert.match(foreground,/#F5F7F2/);
+  assert.match(colors,/#166C55/);
+  assert.match(small,/android:width="24dp"/);
+  assert.deepEqual([...small.matchAll(/android:fillColor="([^"]+)"/g)].map(m=>m[1]),['#FFFFFF']);
+  const activity=await readFile(base+'java/io/github/teraraa/terastack/ace/MainActivity.java','utf8');
+  assert.match(activity,/setSmallIcon\(R\.drawable\.ic_notification\)/);
+  assert.match(activity,/setColor\(getColor\(R\.color\.terastack_green\)\)/);
+  assert.doesNotMatch(activity,/android\.R\.drawable\.ic_dialog_alert/);
+});
+
 async function observeSetup(ttl=300) {
   let now=1000;
   const events=[];

@@ -49,7 +49,8 @@ public final class MainActivity extends Activity {
         }
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        manager.notify(41, builder.setSmallIcon(android.R.drawable.ic_dialog_alert)
+        manager.notify(41, builder.setSmallIcon(R.drawable.ic_notification)
+            .setColor(getColor(R.color.terastack_green))
             .setContentTitle("Terastack ACE · 仮想水量不足")
             .setContentText("仮想ウォーターサーバーの水量が不足しています。")
             .setContentIntent(open).setAutoCancel(true).build());

@@ -6,6 +6,10 @@ NFCアプリと別applicationId (io.github.teraraa.terastack.ace)。NFC側を変
 
 Android 7以降と更新済みSystem WebView、同一LANが必要。WebRTCの利用可否は端末・WebView・ネットワーク環境による。接続・ペアリング手順は [ace-oauth.md](ace-oauth.md)。デバッグAPKは信頼できる実験用端末にインストールする。
 
+## アイコン
+
+ランチャー、アプリ情報画面ではWeb版Terastackの緑色のTロゴを使用します。Android 8以降のランチャーはアダプティブアイコンに対応し、通知にはステータスバー用の白単色Tロゴ（背景透過）を使用します。NFCアプリの既存アイコンは変更しません。
+
 ## 水量通知
 
 APKで水量を購読した状態でRSの残水量を減らすと、0.7L以下への変化時にアプリ内警告と端末通知を出します。Android通知は対応WebView・通知許可が必要です。接続中の実験用であり、アプリ終了・バックグラウンド中の受信継続は保証しません。FCMやフォアグラウンドサービスは未実装です。
